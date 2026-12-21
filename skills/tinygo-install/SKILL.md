@@ -2,7 +2,7 @@
 name: tinygo-install
 description: Install TinyGo, check the installed version, or switch between release, dev, and Docker builds. Use when the tinygo command is missing, the version is wrong, or the user asks for a specific TinyGo version.
 license: BSD-3-Clause
-compatibility: Scripts need bash, curl, and tar. Linux only. Use Homebrew on macOS.
+compatibility: Scripts need bash, curl, and tar. use.sh runs on Linux. install-dev.sh runs on Linux and macOS.
 ---
 
 # Install TinyGo
@@ -33,9 +33,15 @@ brew install tinygo
 
 ## Install a dev build
 
+The dev build is the latest successful build of the TinyGo `dev` branch.
+
 ```sh
 scripts/install-dev.sh
 ```
+
+The script downloads it from the `dev-latest` release to `~/.local/share/tinygo/dev` and points `~/.local/share/tinygo/current` at it. Run it again to update. Run `scripts/use.sh <version>` to go back to a release.
+
+Release page: https://github.com/tinygo-org/tinygo/releases/tag/dev-latest
 
 ## Use Docker
 
