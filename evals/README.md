@@ -42,3 +42,151 @@ Set `-skills-dest` to the folder your agent reads skills from.
 ```sh
 go run ./tools/run-evals -skills-dest .agents/skills -agent 'my-agent run "$EVAL_PROMPT"'
 ```
+
+## Running A Local Model Server
+
+You can run the evals with a local model. These steps use the [Kronk](https://github.com/ardanlabs/kronk) model server and the `bartowski/Ornith-1.5-9B-GGUF:Q4_K_M` model.
+
+Install Kronk. It needs Go 1.27.0 or later.
+
+```sh
+go install github.com/ardanlabs/kronk/cmd/kronk@latest
+kronk --version
+```
+
+Install the llama.cpp libraries. Kronk picks CUDA, Vulkan, or CPU. Set `KRONK_PROCESSOR` to choose one. CUDA needs the CUDA runtime on the host.
+
+```sh
+kronk libs --local
+kronk libs --local --list-installs
+```
+
+Pull the model. It downloads about 7 GB, the 5.9 GB model and a 918 MB vision projector.
+
+```sh
+kronk model pull bartowski/Ornith-1.5-9B-GGUF:Q4_K_M --local
+```
+
+If that does not find the file, name it directly.
+
+```sh
+kronk model pull bartowski/Ornith-1.5-9B-GGUF/Ornith-1.5-9B-Q4_K_M.gguf --local
+```
+
+Kronk serves this model with a 16K context window by default. Crush needs more than that for its system prompt alone. Add an agent profile under `models:` in `~/.kronk/models/model_config.yaml`. These settings fit a GPU with 8 GB of memory. They keep the vision projector on the CPU and use an 8 bit KV cache.
+
+```yaml
+  bartowski/Ornith-1.5-9B-Q4_K_M/AGENT:
+    context-window: 98304
+    proj-on-cpu: true
+    cache-type-k: q8_0
+    cache-type-v: q8_0
+    sampling-parameters:
+      max_tokens: 8192
+      temperature: 1
+      top_k: 20
+      top_p: 0.95
+```
+
+Let Kronk use all of the GPU memory by replacing `kms: {}` in the same file.
+
+```yaml
+kms:
+  pool:
+    budget-percent: 100
+```
+
+If the model does not fit, Kronk reports how much memory it needs. Lower `context-window` until it loads.
+
+Start the server. It listens on port 11435.
+
+```sh
+kronk server start --api-host=127.0.0.1:11435 -d
+curl --fail http://localhost:11435/v1/liveness
+```
+
+Install [Crush](https://github.com/charmbracelet/crush).
+
+```sh
+go install github.com/charmbracelet/crush@latest
+crush --version
+```
+
+Run the evals from the repo root. The agent command copies [crush/kronk-ornith-9b-laptop.json](crush/kronk-ornith-9b-laptop.json) into each work folder as `.crush.json`.
+
+```sh
+go run ./tools/run-evals -keep -timeout 30m -agent "cp $PWD/evals/crush/kronk-ornith-9b-laptop.json .crush.json && crush run -q -m kronk/bartowski/Ornith-1.5-9B-Q4_K_M/AGENT \"\$EVAL_PROMPT\""
+```
+
+The Crush configs allow file edits and the `bash` tool without asking. Crush still blocks commands it marks as dangerous. They also turn off Crush metrics, web tools, and commit attribution.
+
+Stop the server when you are done.
+
+```sh
+kronk server stop
+```
+
+If runs are slow or fail, check `kronk server logs`.
+
+### Server on macOS, Crush on Ubuntu
+
+You can run Kronk on a Mac with more memory and run the agent on an Ubuntu machine. The agent here is [Crush](https://github.com/charmbracelet/crush). The Crush configs are in [crush/](crush/).
+
+On the Mac, install Kronk and its libraries. Kronk uses the Mac GPU through Metal.
+
+```sh
+brew install ardanlabs/kronk/kronk
+kronk libs --local
+```
+
+Pull one or more models.
+
+```sh
+kronk model pull bartowski/Ornith-1.5-9B-GGUF:Q4_K_M --local
+kronk model pull unsloth/Qwen3.8-27B-UD-Q4_K_XL --local
+kronk model pull unsloth/gemma-4-26B-A4B-it-UD-Q4_K_M --local
+```
+
+Copy the profiles from [crush/mac-model-config.yaml](crush/mac-model-config.yaml) under `models:` in `~/.kronk/models/model_config.yaml`. They set the context window for each model. macOS lets the GPU use about 75% of memory, so a 48 GB Mac fits models up to about 36 GB.
+
+Start the server on the Mac. Keep it on `127.0.0.1`, because Kronk has no login by default.
+
+```sh
+kronk server start --api-host=127.0.0.1:11435 -d
+curl --fail http://localhost:11435/v1/liveness
+```
+
+Turn on Remote Login on the Mac in System Settings, General, Sharing, so the Ubuntu machine can connect with SSH.
+
+On Ubuntu, install Crush.
+
+```sh
+go install github.com/charmbracelet/crush@latest
+crush --version
+```
+
+Open an SSH tunnel to the Mac in a second terminal and leave it running. Replace `<user>` and `<mac-host>` with your Mac login and host name. Stop any local Kronk server first, since it uses the same port.
+
+```sh
+ssh -N -L 11435:localhost:11435 <user>@<mac-host>
+```
+
+Check that Kronk on the Mac answers.
+
+```sh
+curl --fail http://localhost:11435/v1/liveness
+```
+
+Run the evals from the repo root. The agent command copies a Crush config into each work folder.
+
+```sh
+go run ./tools/run-evals -keep -timeout 30m -agent "cp $PWD/evals/crush/kronk-gemma-4-26b-mac.json .crush.json && crush run -q -m kronk/unsloth/gemma-4-26B-A4B-it-UD-Q4_K_M/AGENT \"\$EVAL_PROMPT\""
+```
+
+To use another model, change the config file and the model ID.
+
+| Config | Model ID |
+|--------|----------|
+| `kronk-ornith-9b-mac.json` | `kronk/bartowski/Ornith-1.5-9B-Q4_K_M/AGENT` |
+| `kronk-qwen3.8-27b-mac.json` | `kronk/unsloth/Qwen3.8-27B-UD-Q4_K_XL/AGENT` |
+| `kronk-gemma-4-26b-mac.json` | `kronk/unsloth/gemma-4-26B-A4B-it-UD-Q4_K_M/AGENT` |
