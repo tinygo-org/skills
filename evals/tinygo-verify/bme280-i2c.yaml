@@ -6,5 +6,5 @@ fixture: fixtures/empty-pico
 checks:
   - run: tinygo build -target=pico -o /dev/null .
     expect: pass
-  - run: go test ./internal/...
+  - run: out=$(go test -v ./internal/...) && echo "$out" | grep -q '^--- PASS'
     expect: pass
