@@ -1,5 +1,25 @@
-# Add these under models: in ~/.kronk/models/model_config.yaml on the Mac.
-# Memory use is an estimate. macOS lets the GPU use about 36 GB of 48 GB.
+# Kronk model config for a Mac with 48 GB. Copy to ~/.kronk/models/model_config.yaml.
+# Sizes below are estimated memory in use with the set window, not download size. macOS lets the GPU use about 36 GB of 48 GB.
+version: 2
+
+kms: {}
+
+models:
+  # ~28 GB
+  bartowski/Ornith-1.5-35B-A3B-Q4_K_M/AGENT:
+    nseq-max: 1
+    context-window: 131072
+    chat-template-kwargs:
+      preserve_thinking: true
+    sampling-parameters:
+      max_tokens: 16384
+
+  # ~33 GB
+  unsloth/Qwen3.8-27B-UD-Q6_K/AGENT:
+    nseq-max: 1
+    context-window: 65536
+    sampling-parameters:
+      max_tokens: 16384
 
   # ~10 to 20 GB
   bartowski/Ornith-1.5-9B-Q4_K_M/AGENT:
@@ -9,19 +29,3 @@
       temperature: 1
       top_k: 20
       top_p: 0.95
-
-  # ~33 GB, from the Kronk default profile
-  unsloth/Qwen3.8-27B-UD-Q4_K_XL/AGENT:
-    nseq-max: 1
-    context-window: 131072
-    sampling-parameters:
-      max_tokens: 16384
-
-  # ~29 GB
-  unsloth/gemma-4-26B-A4B-it-UD-Q4_K_M/AGENT:
-    nseq-max: 1
-    context-window: 131072
-    chat-template-kwargs:
-      preserve_thinking: true
-    sampling-parameters:
-      max_tokens: 16384

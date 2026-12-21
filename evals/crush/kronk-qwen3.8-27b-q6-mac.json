@@ -8,9 +8,9 @@
       "api_key": "kronk",
       "models": [
         {
-          "id": "unsloth/Qwen3.8-27B-UD-Q4_K_XL/AGENT",
-          "name": "Qwen 3.8 27B Q4_K_XL",
-          "context_window": 131072,
+          "id": "unsloth/Qwen3.8-27B-UD-Q6_K/AGENT",
+          "name": "Qwen 3.8 27B Q6_K",
+          "context_window": 65536,
           "default_max_tokens": 16384
         }
       ]

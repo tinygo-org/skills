@@ -8,8 +8,8 @@
       "api_key": "kronk",
       "models": [
         {
-          "id": "unsloth/gemma-4-26B-A4B-it-UD-Q4_K_M/AGENT",
-          "name": "Gemma 4 26B A4B Q4_K_M",
+          "id": "bartowski/Ornith-1.5-35B-A3B-Q4_K_M/AGENT",
+          "name": "Ornith 1.5 35B A3B Q4_K_M",
           "context_window": 131072,
           "default_max_tokens": 16384
         }

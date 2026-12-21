@@ -142,12 +142,21 @@ kronk libs --local
 Pull one or more models.
 
 ```sh
+kronk model pull bartowski/Ornith-1.5-35B-A3B-GGUF:Q4_K_M --local
+kronk model pull unsloth/Qwen3.8-27B-GGUF/Qwen3.8-27B-UD-Q6_K.gguf --local
 kronk model pull bartowski/Ornith-1.5-9B-GGUF:Q4_K_M --local
-kronk model pull unsloth/Qwen3.8-27B-UD-Q4_K_XL --local
-kronk model pull unsloth/gemma-4-26B-A4B-it-UD-Q4_K_M --local
 ```
 
-Copy the profiles from [crush/mac-model-config.yaml](crush/mac-model-config.yaml) under `models:` in `~/.kronk/models/model_config.yaml`. They set the context window for each model. macOS lets the GPU use about 75% of memory, so a 48 GB Mac fits models up to about 36 GB.
+The 35B and the 27B are each about a 22 GB download. Check the model IDs with `kronk model list --local`. They must match the IDs in the Crush configs, without the `/AGENT` suffix.
+
+Copy [crush/mac-model-config.yaml](crush/mac-model-config.yaml) to the Mac. It sets the context window for each model. If `~/.kronk/models/model_config.yaml` does not exist yet, use the file as is.
+
+```sh
+mkdir -p ~/.kronk/models
+cp mac-model-config.yaml ~/.kronk/models/model_config.yaml
+```
+
+If the file already exists, copy only the entries under `models:` into it. Kronk needs `version: 2` at the top, or it fails with `unsupported version 0`. macOS lets the GPU use about 75% of memory, so a 48 GB Mac fits models up to about 36 GB. Load one model at a time.
 
 Start the server on the Mac. Keep it on `127.0.0.1`, because Kronk has no login by default.
 
@@ -180,13 +189,13 @@ curl --fail http://localhost:11435/v1/liveness
 Run the evals from the repo root. The agent command copies a Crush config into each work folder.
 
 ```sh
-go run ./tools/run-evals -keep -timeout 30m -agent "cp $PWD/evals/crush/kronk-gemma-4-26b-mac.json .crush.json && crush run -q -m kronk/unsloth/gemma-4-26B-A4B-it-UD-Q4_K_M/AGENT \"\$EVAL_PROMPT\""
+go run ./tools/run-evals -keep -timeout 30m -agent "cp $PWD/evals/crush/kronk-ornith-35b-mac.json .crush.json && crush run -q -m kronk/bartowski/Ornith-1.5-35B-A3B-Q4_K_M/AGENT \"\$EVAL_PROMPT\""
 ```
 
 To use another model, change the config file and the model ID.
 
-| Config | Model ID |
-|--------|----------|
-| `kronk-ornith-9b-mac.json` | `kronk/bartowski/Ornith-1.5-9B-Q4_K_M/AGENT` |
-| `kronk-qwen3.8-27b-mac.json` | `kronk/unsloth/Qwen3.8-27B-UD-Q4_K_XL/AGENT` |
-| `kronk-gemma-4-26b-mac.json` | `kronk/unsloth/gemma-4-26B-A4B-it-UD-Q4_K_M/AGENT` |
+| Config | Model ID | Window | Use |
+|--------|----------|--------|-----|
+| `kronk-ornith-35b-mac.json` | `kronk/bartowski/Ornith-1.5-35B-A3B-Q4_K_M/AGENT` | 131K | Start here. A mixture of experts model with about 3B active, so it is fast. |
+| `kronk-qwen3.8-27b-q6-mac.json` | `kronk/unsloth/Qwen3.8-27B-UD-Q6_K/AGENT` | 64K | Dense and slower. Try it if the 35B gets driver code or `machine` APIs wrong. |
+| `kronk-ornith-9b-mac.json` | `kronk/bartowski/Ornith-1.5-9B-Q4_K_M/AGENT` | 256K | Same model as the single machine setup, with the full window. |
