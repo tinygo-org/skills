@@ -39,7 +39,6 @@ Run these before you open a PR.
 
 ```sh
 go vet ./tools/...
-go run ./tools/gen-index -out /tmp/index.json
 skills-ref validate skills/<name>
 shellcheck skills/*/scripts/*.sh
 ```

@@ -46,9 +46,6 @@ jobs:
       - name: Vet tools
         run: go vet ./tools/...
 
-      - name: Build index
-        run: go run ./tools/gen-index -out "$RUNNER_TEMP/index.json"
-
       - name: Check links
         uses: lycheeverse/lychee-action@v2
         with:

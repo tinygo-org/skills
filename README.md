@@ -32,9 +32,9 @@ The `tinygo-boards` references and `tinygo/references/stdlib-support.md` are gen
 
 ```
 skills/        one folder per skill
-tools/         generators for references and the published index
+tools/         generators for references
 evals/         tasks per skill, with checks that they passed
-.github/       validation, regeneration, and publishing workflows
+.github/       validation and regeneration workflows
 ```
 
 ## Contributing
