@@ -46,6 +46,9 @@ jobs:
       - name: Vet tools
         run: go vet ./tools/...
 
+      - name: Test tools
+        run: go test ./tools/...
+
       - name: Check links
         uses: lycheeverse/lychee-action@v2
         with:

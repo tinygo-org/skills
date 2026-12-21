@@ -1,0 +1,12 @@
+skill: demo
+prompt: write out.txt
+fixture: fixtures/proj
+checks:
+  - run: test -f out.txt
+    expect: pass
+  - run: test -f missing.txt
+    expect: fail
+  - run: grep -q hello input.txt
+    expect: empty
+  - run: test -f "$EVAL_SKILLS/demo/SKILL.md"
+    expect: pass

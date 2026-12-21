@@ -39,6 +39,7 @@ Run these before you open a PR.
 
 ```sh
 go vet ./tools/...
+go test ./tools/...
 skills-ref validate skills/<name>
 shellcheck skills/*/scripts/*.sh
 ```
