@@ -26,7 +26,7 @@ mkdir -p ~/.claude/skills
 ln -s "$PWD"/skills/skills/* ~/.claude/skills/
 ```
 
-The `tinygo-boards` references and `tinygo/references/stdlib-support.md` are generated for one TinyGo release. Check the `tinygo-version` field in each `SKILL.md` and use the skills that match your TinyGo version.
+The `tinygo-boards` references are generated for one TinyGo release. Check the `tinygo-version` field in each `SKILL.md` and use the skills that match your TinyGo version.
 
 ## Layout
 

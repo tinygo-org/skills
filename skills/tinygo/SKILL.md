@@ -33,6 +33,7 @@ TinyGo is a Go compiler for small places. It is not the standard Go toolchain. C
 
 ## Where to look things up
 
+- API for a target: `tinygo doc -target=<target> machine.<Symbol>`. It uses the target's build tags, unlike `go doc`.
 - Docs: https://tinygo.org/docs/
 - Compiler and `machine` package source: https://github.com/tinygo-org/tinygo
 - Drivers: https://github.com/tinygo-org/drivers

@@ -32,7 +32,7 @@ These skills must work with small models, so keep them short and exact.
 - Show commands the agent can copy and run as is.
 
 ## Generated files
-Files under `skills/tinygo-boards/references/` and `skills/tinygo/references/stdlib-support.md` come from `tools/gen-references`. Do not edit them by hand. Change the generator and run it again. Each generated skill records the TinyGo version in `metadata.tinygo-version`.
+Files under `skills/tinygo-boards/references/` come from `tools/gen-references`. Do not edit them by hand. Change the generator and run it again. Each generated skill records the TinyGo version in `metadata.tinygo-version`.
 
 ## Testing
 Run these before you open a PR.

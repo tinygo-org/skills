@@ -31,7 +31,7 @@ jobs:
           go-version-file: go.mod
 
       - name: Generate references
-        run: go run ./tools/gen-references -tinygo-src tinygo-src -version "$TINYGO_REF"
+        run: go run ./tools/gen-references -tinygo-src tinygo-src
 
       - name: Remove TinyGo checkout
         run: rm -rf tinygo-src

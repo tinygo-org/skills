@@ -1,0 +1,9 @@
+{
+	"inheritable-only": true,
+	"build-tags": ["chip", "machine.i2c"],
+	"serial": "usb",
+	"flash-method": "msd",
+	"flash-1200-bps-reset": "true",
+	"msd-volume-name": ["CHIPBOOT"],
+	"msd-firmware-name": "firmware.uf2"
+}

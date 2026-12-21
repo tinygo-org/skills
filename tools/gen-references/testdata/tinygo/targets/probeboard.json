@@ -1,0 +1,6 @@
+{
+	"inherits": ["chip"],
+	"build-tags": ["probeboard"],
+	"flash-method": "openocd",
+	"openocd-interface": "cmsis-dap"
+}

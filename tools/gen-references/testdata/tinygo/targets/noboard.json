@@ -1,0 +1,4 @@
+{
+	"inherits": ["chip"],
+	"build-tags": ["noboard"]
+}

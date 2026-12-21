@@ -18,6 +18,18 @@ List of devices: https://github.com/tinygo-org/drivers#currently-supported-devic
 
 Read the example for the device in `examples/<device>/main.go` in the drivers repo before writing code.
 
+## Read the API
+
+After `go get`, ask `tinygo doc` for the package or symbol:
+
+```sh
+tinygo doc -target=<target> tinygo.org/x/drivers/<device>
+tinygo doc -target=<target> tinygo.org/x/drivers/<device>.New
+tinygo doc -target=<target> tinygo.org/x/drivers.I2C
+```
+
+Older TinyGo versions do not have `tinygo doc`. Read the source in the module cache: `go list -m -f '{{.Dir}}' tinygo.org/x/drivers`.
+
 ## Bus interfaces
 
 Drivers take interfaces, not `machine` types. This is what lets you test without hardware.
