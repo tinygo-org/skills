@@ -1,0 +1,18 @@
+# Agent rules
+
+This project is built with TinyGo, not the standard Go toolchain.
+
+- Target: `pico`
+- Build: `tinygo build -target=pico .`
+- Flash: `tinygo flash -target=pico -monitor .`
+- Host tests: `go test ./internal/...`
+- Allocations: `tinygo build -target=pico -print-allocs='^(main\.|example.com/sensor)' .`
+
+## Layout
+- `main.go` sets up hardware. It is the only place that imports `machine`.
+- `internal/app` holds the logic. It must build and test with plain `go test`.
+
+## Rules
+- Avoid heap allocations in loops and interrupt handlers.
+- Check that a standard library package works with TinyGo before you import it.
+- Ask before flashing a board or changing system settings.
