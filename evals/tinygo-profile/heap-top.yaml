@@ -1,0 +1,13 @@
+skill: tinygo-profile
+prompt: |
+  BenchmarkWork in this package allocates a lot of memory with TinyGo. Record
+  a heap profile to mem.out and write the name of the standard library
+  function that allocates the most bytes to answer.txt.
+fixture: fixtures/alloc
+checks:
+  # pprof profiles are gzip files.
+  - run: test -s mem.out && gzip -t mem.out
+    expect: pass
+  # Without llvm-symbolizer, pprof drops inlined frames and shows strings.Builder.
+  - run: grep -q 'strings.Repeat\|bytealg.MakeNoZero\|strings.Builder' answer.txt
+    expect: pass

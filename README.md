@@ -16,6 +16,7 @@ Agent skills that help coding agents write, build, test, and flash [TinyGo](http
 | `tinygo-wasm` | Build for the browser or WASI |
 | `tinygo-cli` | Build small native command line programs |
 | `tinygo-debug` | Debug with lldb or gdb on Linux, macOS, WebAssembly, or QEMU |
+| `tinygo-profile` | Record CPU and heap profiles and read them with pprof |
 
 ## Install
 

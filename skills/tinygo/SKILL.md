@@ -31,6 +31,7 @@ TinyGo is a Go compiler for small places. It is not the standard Go toolchain. C
 | Browser or WASI | `tinygo-wasm` |
 | Native command line program | `tinygo-cli` |
 | Breakpoints, backtraces, variable values | `tinygo-debug` |
+| CPU or heap profile, find what is slow | `tinygo-profile` |
 
 ## Where to look things up
 
