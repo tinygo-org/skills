@@ -1,6 +1,6 @@
 ---
 name: tinygo-flash
-description: Flash a TinyGo program to a board, read its serial output, and fix serial port access problems. Use when the user wants to run a program on real hardware or when flashing or the monitor fails.
+description: Flash a TinyGo program to a board, capture its serial output, and fix serial port access problems. Use when running on real hardware, when a script reads what a program prints over serial or misses some of it, or when flashing or the monitor fails.
 license: BSD-3-Clause
 compatibility: The scripts need bash and run on Linux and macOS.
 ---

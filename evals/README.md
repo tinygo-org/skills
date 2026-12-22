@@ -13,6 +13,8 @@ checks:
 
 `expect: empty` means the command must pass and print nothing.
 
+Each fixture has an `AGENTS.md` that lists the skills, like the projects made with `tinygo-new-project`. Results from before this was added are not directly comparable.
+
 ## Run
 
 Each eval runs in its own container. The image has TinyGo, QEMU, Claude Code, and Crush. The versions are set in [Dockerfile](Dockerfile). You need [Docker](https://docs.docker.com/get-started/get-docker/). Build the image from the repo root, and again when the Dockerfile changes.
