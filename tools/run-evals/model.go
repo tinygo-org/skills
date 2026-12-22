@@ -2,11 +2,7 @@ package main
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
-	"os"
-	"os/exec"
-	"path/filepath"
 	"slices"
 	"strings"
 	"time"
@@ -19,31 +15,22 @@ type agentInfo struct {
 	Model    string `json:"model,omitempty"`
 }
 
-func detectAgent(work string, env []string, log []byte) agentInfo {
+func detectAgent(s *sandbox, log []byte) agentInfo {
 	if info, ok := parseClaude(log); ok {
 		return info
 	}
-	if _, err := os.Stat(filepath.Join(work, ".crush", "crush.db")); err != nil {
+	if _, err := s.run("test -f .crush/crush.db", 30*time.Second); err != nil {
 		return agentInfo{}
 	}
-	session, err := output(work, env, "crush", "session", "last", "--json")
+	session, err := s.run("crush session last --json 2>/dev/null", 30*time.Second)
 	if err != nil {
 		return agentInfo{Agent: "crush"}
 	}
 	info := parseCrush(session)
-	if version, err := output(work, env, "crush", "--version"); err == nil {
+	if version, err := s.run("crush --version 2>/dev/null", 30*time.Second); err == nil {
 		info.Agent = "crush " + strings.TrimPrefix(strings.TrimSpace(string(version)), "crush version ")
 	}
 	return info
-}
-
-func output(dir string, env []string, name string, args ...string) ([]byte, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, name, args...)
-	cmd.Dir = dir
-	cmd.Env = env
-	return cmd.Output()
 }
 
 // parseClaude reads the output of claude -p --output-format stream-json.

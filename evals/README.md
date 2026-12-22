@@ -15,6 +15,19 @@ checks:
 
 ## Run
 
+Each eval runs in its own container. The image has TinyGo, QEMU, Claude Code, and Crush. The versions are set in [Dockerfile](Dockerfile). You need [Docker](https://docs.docker.com/get-started/get-docker/). Build the image from the repo root, and again when the Dockerfile changes.
+
+```sh
+docker build -t tinygo-evals evals
+```
+
+Claude Code needs a token in the container. Create one and copy it, or set `ANTHROPIC_API_KEY` instead.
+
+```sh
+claude setup-token
+export CLAUDE_CODE_OAUTH_TOKEN=<token>
+```
+
 Run all evals with Claude Code.
 
 ```sh
@@ -27,7 +40,15 @@ Run one file or folder.
 go run ./tools/run-evals evals/tinygo-verify/blink-no-alloc.yaml
 ```
 
-For each eval the runner copies the fixture and the skills to a temp folder, runs the agent there, then runs the checks. It exits 1 if any check fails. Use `-keep` to keep the temp folder and the agent log. `-timeout` limits each agent run and `-check-timeout` limits each check.
+For each eval the runner copies the fixture and the skills into a new container, runs the agent there, then runs the checks. It exits 1 if any check fails. Use `-keep` to copy the work folder and the agent log to a temp folder on this machine. `-timeout` limits each agent run and `-check-timeout` limits each check.
+
+### Isolation
+
+The container cannot see your files, your other projects, or the other evals. No folders are mounted. Of your environment, the agent only gets `ANTHROPIC_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN`. The checks do not get them.
+
+The container still has network access, because agents and Go modules need it. `-network host` also lets the agent reach servers on this machine.
+
+Use `-image ""` to run on this machine without a container. The agent can then read all of your files.
 
 ## Results
 
@@ -57,7 +78,7 @@ Use `-agent` to test another agent. The command runs with `sh -c` and gets these
 | `EVAL_SKILL` | The skill under test |
 | `EVAL_SKILLS` | Path to the copied skills |
 
-Set `-skills-dest` to the folder your agent reads skills from.
+Set `-skills-dest` to the folder your agent reads skills from. Add the agent to the Dockerfile, or use `-image ""` to run it on this machine.
 
 ```sh
 go run ./tools/run-evals -skills-dest .agents/skills -agent 'my-agent run "$EVAL_PROMPT"'
@@ -125,20 +146,13 @@ kronk server start --api-host=127.0.0.1:11435 -d
 curl --fail http://localhost:11435/v1/liveness
 ```
 
-Install [Crush](https://github.com/charmbracelet/crush).
+[Build the eval image](#run). It includes the [Crush](https://github.com/charmbracelet/crush) agent. Then run the evals from the repo root. `-crush` copies the config into the container and runs the model in it. `-network host` lets the container reach Kronk.
 
 ```sh
-go install github.com/charmbracelet/crush@latest
-crush --version
+go run ./tools/run-evals -keep -timeout 30m -network host -crush evals/crush/kronk-ornith-9b-laptop.json
 ```
 
-Run the evals from the repo root. The agent command copies [crush/kronk-ornith-9b-laptop.json](crush/kronk-ornith-9b-laptop.json) into each work folder as `.crush.json`.
-
-```sh
-go run ./tools/run-evals -keep -timeout 30m -agent "cp $PWD/evals/crush/kronk-ornith-9b-laptop.json .crush.json && crush run -q -m kronk/bartowski/Ornith-1.5-9B-Q4_K_M/AGENT \"\$EVAL_PROMPT\""
-```
-
-The Crush configs allow file edits and the `bash` tool without asking. Crush still blocks commands it marks as dangerous. They also turn off Crush metrics, web tools, and commit attribution.
+The Crush configs allow file edits and the `bash` tool without asking, so use them with the container. Crush still blocks commands it marks as dangerous. They also turn off Crush metrics, web tools, and commit attribution.
 
 Stop the server when you are done.
 
@@ -187,12 +201,7 @@ curl --fail http://localhost:11435/v1/liveness
 
 Turn on Remote Login on the Mac in System Settings, General, Sharing, so the Ubuntu machine can connect with SSH.
 
-On Ubuntu, install Crush.
-
-```sh
-go install github.com/charmbracelet/crush@latest
-crush --version
-```
+On Ubuntu, [build the eval image](#run).
 
 Open an SSH tunnel to the Mac in a second terminal and leave it running. Replace `<user>` and `<mac-host>` with your Mac login and host name. Stop any local Kronk server first, since it uses the same port.
 
@@ -206,13 +215,13 @@ Check that Kronk on the Mac answers.
 curl --fail http://localhost:11435/v1/liveness
 ```
 
-Run the evals from the repo root. The agent command copies a Crush config into each work folder.
+Run the evals from the repo root.
 
 ```sh
-go run ./tools/run-evals -keep -timeout 30m -agent "cp $PWD/evals/crush/kronk-ornith-35b-mac.json .crush.json && crush run -q -m kronk/bartowski/Ornith-1.5-35B-A3B-Q4_K_M/AGENT \"\$EVAL_PROMPT\""
+go run ./tools/run-evals -keep -timeout 30m -network host -host m4-pro-48gb -crush evals/crush/kronk-ornith-35b-mac.json
 ```
 
-To use another model, change the config file and the model ID.
+To use another model, change the config file.
 
 | Config | Model ID | Window | Use |
 |--------|----------|--------|-----|

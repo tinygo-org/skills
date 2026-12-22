@@ -18,6 +18,9 @@ func main() {
 	flag.DurationVar(&cfg.checkTimeout, "check-timeout", 5*time.Minute, "time limit for one check")
 	flag.BoolVar(&cfg.keep, "keep", false, "keep work directories")
 	flag.StringVar(&cfg.model, "model", "", "model name to record if the agent does not report one")
+	flag.StringVar(&cfg.image, "image", "tinygo-evals", "container image to run each eval in, empty to run on this machine")
+	flag.StringVar(&cfg.network, "network", "bridge", "container network, use host to reach a model server on localhost")
+	flag.StringVar(&cfg.crush, "crush", "", "Crush config to run instead of -agent, it must have one model")
 	results := flag.String("results", "evals/results.jsonl", "file to add results to, empty to turn off")
 	host := flag.String("host", "", "public label for the machine that runs the model, like m4-pro-48gb")
 	report := flag.Bool("report", false, "print a summary of the results file and exit")
@@ -33,6 +36,15 @@ func main() {
 			os.Exit(2)
 		}
 		return
+	}
+
+	if cfg.crush != "" {
+		agent, err := crushAgent(cfg.crush)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "run-evals:", err)
+			os.Exit(2)
+		}
+		cfg.agent = agent
 	}
 
 	paths := flag.Args()

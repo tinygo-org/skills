@@ -27,6 +27,9 @@ type config struct {
 	checkTimeout time.Duration
 	keep         bool
 	model        string
+	image        string
+	network      string
+	crush        string
 }
 
 type check struct {
@@ -127,8 +130,8 @@ func isSkill(skills, name string) bool {
 	return err == nil
 }
 
-func runEval(e eval, cfg config, out io.Writer) (result, error) {
-	r := result{Time: time.Now().UTC().Truncate(time.Second), Eval: e.name(), Status: statusError}
+func runEval(e eval, cfg config, out io.Writer) (r result, err error) {
+	r = result{Time: time.Now().UTC().Truncate(time.Second), Eval: e.name(), Status: statusError}
 	work, err := os.MkdirTemp("", "eval-")
 	if err != nil {
 		return r, err
@@ -152,17 +155,31 @@ func runEval(e eval, cfg config, out io.Writer) (result, error) {
 		return r, err
 	}
 
-	env := append(os.Environ(),
-		"EVAL_PROMPT="+e.Prompt,
-		"EVAL_SKILL="+e.Skill,
-		"EVAL_SKILLS="+skillsDir,
-	)
+	if cfg.crush != "" {
+		data, err := os.ReadFile(cfg.crush)
+		if err != nil {
+			return r, err
+		}
+		if err := os.WriteFile(filepath.Join(work, ".crush.json"), data, 0o644); err != nil {
+			return r, err
+		}
+	}
+	box, err := newSandbox(work, e, cfg)
+	if err != nil {
+		return r, err
+	}
+	defer func() {
+		if cfg.keep {
+			err = errors.Join(err, box.copyOut())
+		}
+		err = errors.Join(err, box.close())
+	}()
 
 	fmt.Fprintf(out, "RUN   %s\n", e.path)
 	start := time.Now()
-	log, runErr := runShell(cfg.agent, work, env, cfg.timeout)
+	log, runErr := box.runAgent(cfg.agent, cfg.timeout)
 	r.Seconds = math.Round(time.Since(start).Seconds()*10) / 10
-	r.agentInfo = detectAgent(work, env, log)
+	r.agentInfo = detectAgent(box, log)
 	if r.Model == "" {
 		r.Model = cfg.model
 	}
@@ -181,7 +198,7 @@ func runEval(e eval, cfg config, out io.Writer) (result, error) {
 
 	r.Status = statusPass
 	for _, c := range e.Checks {
-		output, runErr := runShell(c.Run, work, env, cfg.checkTimeout)
+		output, runErr := box.run(c.Run, cfg.checkTimeout)
 		if checkPassed(c.Expect, runErr, output) {
 			fmt.Fprintf(out, "PASS  %s\n", c.Run)
 			continue
@@ -195,12 +212,12 @@ func runEval(e eval, cfg config, out io.Writer) (result, error) {
 	return r, nil
 }
 
-// runShell runs command in its own process group so a timeout also kills
+// runCommand runs args in its own process group so a timeout also kills
 // any children that would otherwise keep the output pipes open.
-func runShell(command, dir string, env []string, timeout time.Duration) ([]byte, error) {
+func runCommand(args []string, dir string, env []string, timeout time.Duration) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "sh", "-c", command)
+	cmd := exec.CommandContext(ctx, args[0], args[1:]...)
 	cmd.Dir = dir
 	cmd.Env = env
 	setProcessGroup(cmd)
