@@ -145,9 +145,11 @@ Pull one or more models.
 kronk model pull bartowski/Ornith-1.5-35B-A3B-GGUF:Q4_K_M --local
 kronk model pull unsloth/Qwen3.8-27B-GGUF/Qwen3.8-27B-UD-Q6_K.gguf --local
 kronk model pull bartowski/Ornith-1.5-9B-GGUF:Q4_K_M --local
+kronk model pull ggml-org/Flint-v1.1-Q4_K_M --local
+kronk model pull unsloth/Qwen4-35B-A3B-UD-Q4_K_XL --local
 ```
 
-The 35B and the 27B are each about a 22 GB download. Check the model IDs with `kronk model list --local`. They must match the IDs in the Crush configs, without the `/AGENT` suffix.
+Ornith 35B and Qwen3.8 27B are each about a 22 GB download. Flint 1.1 is 23 GB. Qwen4 is 37 GB, but 11.5 GB of that is a lookup table that Kronk reads from disk. Check the model IDs with `kronk model list --local`. They must match the IDs in the Crush configs, without the `/AGENT` suffix.
 
 Copy [crush/mac-model-config.yaml](crush/mac-model-config.yaml) to the Mac. It sets the context window for each model. If `~/.kronk/models/model_config.yaml` does not exist yet, use the file as is.
 
@@ -157,6 +159,15 @@ cp mac-model-config.yaml ~/.kronk/models/model_config.yaml
 ```
 
 If the file already exists, copy only the entries under `models:` into it. Kronk needs `version: 2` at the top, or it fails with `unsupported version 0`. macOS lets the GPU use about 75% of memory, so a 48 GB Mac fits models up to about 36 GB. Load one model at a time.
+
+Qwen4 needs Kronk 1.33.4 or later. Flint 1.1 needs 1.33.1 or later. If you have an older Kronk, stop the server and update Kronk and its libraries.
+
+```sh
+kronk server stop
+brew upgrade ardanlabs/kronk/kronk
+kronk libs --local
+kronk libs --local --list-installs
+```
 
 Start the server on the Mac. Keep it on `127.0.0.1`, because Kronk has no login by default.
 
@@ -199,3 +210,5 @@ To use another model, change the config file and the model ID.
 | `kronk-ornith-35b-mac.json` | `kronk/bartowski/Ornith-1.5-35B-A3B-Q4_K_M/AGENT` | 131K | Start here. A mixture of experts model with about 3B active, so it is fast. |
 | `kronk-qwen3.8-27b-q6-mac.json` | `kronk/unsloth/Qwen3.8-27B-UD-Q6_K/AGENT` | 64K | Dense and slower. Try it if the 35B gets driver code or `machine` APIs wrong. |
 | `kronk-ornith-9b-mac.json` | `kronk/bartowski/Ornith-1.5-9B-Q4_K_M/AGENT` | 256K | Same model as the single machine setup, with the full window. |
+| `kronk-flint-1.1-40b-mac.json` | `kronk/ggml-org/Flint-v1.1-Q4_K_M/AGENT` | 131K | A mixture of experts model with about 2.5B active. The first Flint release [ran at 79.6 tokens/s](https://github.com/nace-ai/kapitsa/blob/main/bench/results/2026-10-22-flint-m4pro/README.md) on a 48 GB M4 Pro with short prompts and 40.5 at 64K. |
+| `kronk-qwen4-35b-mac.json` | `kronk/unsloth/Qwen4-35B-A3B-UD-Q4_K_XL/AGENT` | 64K | A mixture of experts model with about 3B active. Memory is tight on a 48 GB Mac. Lower `context-window` in both configs if it does not load. |

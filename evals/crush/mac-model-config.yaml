@@ -29,3 +29,28 @@ models:
       temperature: 1
       top_k: 20
       top_p: 0.95
+
+  # ~28 GB
+  ggml-org/Flint-v1.1-Q4_K_M/AGENT:
+    nseq-max: 1
+    context-window: 131072
+    sampling-parameters:
+      max_tokens: 16384
+      temperature: 1
+      top_k: 20
+      top_p: 0.95
+
+  # ~35 GB. Lazy mode reads the lookup table from disk.
+  # https://github.com/ardanlabs/kronk/blob/v1.33.4/.manual/chapter-03-model-configuration.md#lazy-tensor-reading
+  unsloth/Qwen4-35B-A3B-UD-Q4_K_XL/AGENT:
+    nseq-max: 1
+    context-window: 65536
+    lazy-mode: on
+    load-mode: none
+    chat-template-kwargs:
+      preserve_thinking: true
+    sampling-parameters:
+      max_tokens: 16384
+      temperature: 1
+      top_k: 20
+      top_p: 0.95
