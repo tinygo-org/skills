@@ -30,16 +30,6 @@ models:
       top_k: 20
       top_p: 0.95
 
-  # ~28 GB
-  ggml-org/Flint-v1.1-Q4_K_M/AGENT:
-    nseq-max: 1
-    context-window: 131072
-    sampling-parameters:
-      max_tokens: 16384
-      temperature: 1
-      top_k: 20
-      top_p: 0.95
-
   # ~40 GB estimated, but it runs with the default GPU limit. Lazy mode reads the lookup table from disk.
   # https://github.com/ardanlabs/kronk/blob/v1.33.4/.manual/chapter-03-model-configuration.md#lazy-tensor-reading
   unsloth/Qwen4-35B-A3B-UD-Q4_K_XL/AGENT:
