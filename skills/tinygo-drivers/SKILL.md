@@ -28,7 +28,15 @@ tinygo doc -target=<target> tinygo.org/x/drivers/<device>.New
 tinygo doc -target=<target> tinygo.org/x/drivers.I2C
 ```
 
-Older TinyGo versions do not have `tinygo doc`. Read the source in the module cache: `go list -m -f '{{.Dir}}' tinygo.org/x/drivers`.
+If `tinygo doc` is not available, list the functions and read the example from the module cache:
+
+```sh
+drivers=$(go list -m -f '{{.Dir}}' tinygo.org/x/drivers)
+grep -n '^func' "$drivers"/<device>/*.go
+cat "$drivers"/examples/<device>/main.go
+```
+
+You need `New`, `Configure`, and the read functions with their units. Do not read the rest of the driver or the `machine` source unless the build fails.
 
 ## Bus interfaces
 
@@ -44,6 +52,84 @@ type I2C interface {
 
 ## Fake hardware in tests
 
-Use `tinygo.org/x/drivers/tester` for fake I2C devices, or write a small fake that implements the bus interface and returns fixed register values.
+Keep the logic in a package that does not import `machine`. Give it a small interface with only the driver methods it calls. This example reads a TMP102 temperature sensor.
 
-TODO: add a worked example.
+`internal/app/app.go`:
+
+```go
+package app
+
+type Thermometer interface {
+	ReadTemperature() (int32, error)
+}
+
+// Celsius returns the temperature in whole degrees.
+func Celsius(t Thermometer) (int32, error) {
+	milli, err := t.ReadTemperature()
+	if err != nil {
+		return 0, err
+	}
+	return milli / 1000, nil
+}
+```
+
+`internal/app/app_test.go`:
+
+```go
+package app
+
+import (
+	"errors"
+	"testing"
+)
+
+type fakeThermometer struct {
+	milli int32
+	err   error
+}
+
+func (f fakeThermometer) ReadTemperature() (int32, error) { return f.milli, f.err }
+
+func TestCelsius(t *testing.T) {
+	got, err := Celsius(fakeThermometer{milli: 21500})
+	if err != nil || got != 21 {
+		t.Fatalf("got %d, %v, want 21", got, err)
+	}
+	if _, err := Celsius(fakeThermometer{err: errors.New("no reply")}); err == nil {
+		t.Fatal("want an error")
+	}
+}
+```
+
+`main.go` sets up the bus and the driver:
+
+```go
+package main
+
+import (
+	"machine"
+	"time"
+
+	"example.com/sensor/internal/app"
+	"tinygo.org/x/drivers/tmp102"
+)
+
+func main() {
+	machine.I2C0.Configure(machine.I2CConfig{})
+	sensor := tmp102.New(machine.I2C0)
+	sensor.Configure(tmp102.Config{})
+	for {
+		c, err := app.Celsius(&sensor)
+		if err != nil {
+			println("read failed:", err.Error())
+		} else {
+			println("temperature:", c)
+		}
+		time.Sleep(time.Second)
+	}
+}
+```
+
+`I2CConfig{}` uses the default pins for the board. Run the tests with `go test ./internal/...`.
+
+To test code that uses the driver itself, use the fake I2C devices in `tinygo.org/x/drivers/tester`.
