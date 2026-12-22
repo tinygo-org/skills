@@ -27,9 +27,12 @@ func TestRunEvalPasses(t *testing.T) {
 		t.Fatalf("got %d evals, want 1", len(evals))
 	}
 	cfg := testConfig(`test "$EVAL_SKILL" = demo && echo "$EVAL_PROMPT" > out.txt`)
-	ok, err := runEval(evals[0], cfg, io.Discard)
-	if err != nil || !ok {
-		t.Fatalf("got ok=%v err=%v, want pass", ok, err)
+	r, err := runEval(evals[0], cfg, io.Discard)
+	if err != nil || r.Status != statusPass {
+		t.Fatalf("got status=%v err=%v, want pass", r.Status, err)
+	}
+	if r.Eval != "demo/checks" {
+		t.Errorf("got eval %q, want demo/checks", r.Eval)
 	}
 }
 
@@ -39,9 +42,9 @@ func TestRunEvalFails(t *testing.T) {
 		t.Fatal(err)
 	}
 	var out strings.Builder
-	ok, err := runEval(evals[0], testConfig("true"), &out)
-	if err != nil || ok {
-		t.Fatalf("got ok=%v err=%v, want check failure", ok, err)
+	r, err := runEval(evals[0], testConfig("true"), &out)
+	if err != nil || r.Status != statusFail {
+		t.Fatalf("got status=%v err=%v, want check failure", r.Status, err)
 	}
 	if !strings.Contains(out.String(), "FAIL  test -f out.txt") {
 		t.Errorf("missing failed check in output:\n%s", out.String())
@@ -53,8 +56,9 @@ func TestRunEvalAgentError(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := runEval(evals[0], testConfig("exit 3"), io.Discard); err == nil {
-		t.Fatal("want agent error")
+	r, err := runEval(evals[0], testConfig("exit 3"), io.Discard)
+	if err == nil || r.Status != statusError {
+		t.Fatalf("got status=%v err=%v, want agent error", r.Status, err)
 	}
 }
 
@@ -66,8 +70,12 @@ func TestRunEvalAgentTimeoutKillsChildren(t *testing.T) {
 	cfg := testConfig("true && sleep 15")
 	cfg.timeout = 500 * time.Millisecond
 	start := time.Now()
-	if _, err := runEval(evals[0], cfg, io.Discard); err == nil {
-		t.Fatal("want timeout error")
+	r, err := runEval(evals[0], cfg, io.Discard)
+	if err == nil || r.Status != statusTimeout {
+		t.Fatalf("got status=%v err=%v, want timeout", r.Status, err)
+	}
+	if r.Seconds < 0.5 {
+		t.Errorf("got %v seconds, want at least 0.5", r.Seconds)
 	}
 	if d := time.Since(start); d > 5*time.Second {
 		t.Fatalf("took %v, want the timeout to stop the agent", d)
@@ -84,9 +92,9 @@ func TestRunEvalCheckTimeout(t *testing.T) {
 	cfg := testConfig("true")
 	cfg.checkTimeout = 500 * time.Millisecond
 	start := time.Now()
-	ok, err := runEval(e, cfg, io.Discard)
-	if err != nil || ok {
-		t.Fatalf("got ok=%v err=%v, want check failure", ok, err)
+	r, err := runEval(e, cfg, io.Discard)
+	if err != nil || r.Status != statusFail {
+		t.Fatalf("got status=%v err=%v, want check failure", r.Status, err)
 	}
 	if d := time.Since(start); d > 5*time.Second {
 		t.Fatalf("took %v, want the timeout to stop the check", d)

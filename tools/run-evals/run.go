@@ -2,11 +2,13 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"io"
 	"io/fs"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -24,6 +26,7 @@ type config struct {
 	timeout      time.Duration
 	checkTimeout time.Duration
 	keep         bool
+	model        string
 }
 
 type check struct {
@@ -114,15 +117,21 @@ func loadEval(path, skills string) (eval, error) {
 	return e, nil
 }
 
+func (e eval) name() string {
+	base := filepath.Base(e.path)
+	return e.Skill + "/" + strings.TrimSuffix(base, filepath.Ext(base))
+}
+
 func isSkill(skills, name string) bool {
 	_, err := os.Stat(filepath.Join(skills, name, "SKILL.md"))
 	return err == nil
 }
 
-func runEval(e eval, cfg config, out io.Writer) (bool, error) {
+func runEval(e eval, cfg config, out io.Writer) (result, error) {
+	r := result{Time: time.Now().UTC().Truncate(time.Second), Eval: e.name(), Status: statusError}
 	work, err := os.MkdirTemp("", "eval-")
 	if err != nil {
-		return false, err
+		return r, err
 	}
 	if cfg.keep {
 		fmt.Fprintf(out, "work dir %s\n", work)
@@ -132,15 +141,15 @@ func runEval(e eval, cfg config, out io.Writer) (bool, error) {
 
 	if e.Fixture != "" {
 		if err := os.CopyFS(work, os.DirFS(e.Fixture)); err != nil {
-			return false, err
+			return r, err
 		}
 	}
 	skillsDir := filepath.Join(work, cfg.skillsDest)
 	if err := os.MkdirAll(skillsDir, 0o755); err != nil {
-		return false, err
+		return r, err
 	}
 	if err := os.CopyFS(skillsDir, os.DirFS(cfg.skills)); err != nil {
-		return false, err
+		return r, err
 	}
 
 	env := append(os.Environ(),
@@ -150,30 +159,40 @@ func runEval(e eval, cfg config, out io.Writer) (bool, error) {
 	)
 
 	fmt.Fprintf(out, "RUN   %s\n", e.path)
+	start := time.Now()
 	log, runErr := runShell(cfg.agent, work, env, cfg.timeout)
+	r.Seconds = math.Round(time.Since(start).Seconds()*10) / 10
+	r.agentInfo = detectAgent(work, env, log)
+	if r.Model == "" {
+		r.Model = cfg.model
+	}
+	fmt.Fprintf(out, "AGENT %s, model %s, %s\n", cmp.Or(r.Agent, "unknown"), cmp.Or(r.Model, "unknown"), formatSeconds(r.Seconds))
 	if cfg.keep {
 		if err := os.WriteFile(filepath.Join(work, "agent.log"), log, 0o644); err != nil {
-			return false, err
+			return r, err
 		}
 	}
+	if errors.Is(runErr, errTimeout) {
+		r.Status = statusTimeout
+	}
 	if runErr != nil {
-		return false, fmt.Errorf("agent: %w", runErr)
+		return r, fmt.Errorf("agent: %w", runErr)
 	}
 
-	ok := true
+	r.Status = statusPass
 	for _, c := range e.Checks {
 		output, runErr := runShell(c.Run, work, env, cfg.checkTimeout)
 		if checkPassed(c.Expect, runErr, output) {
 			fmt.Fprintf(out, "PASS  %s\n", c.Run)
 			continue
 		}
-		ok = false
+		r.Status = statusFail
 		fmt.Fprintf(out, "FAIL  %s (expect %s)\n", c.Run, c.Expect)
 		if len(output) > 0 {
 			fmt.Fprintf(out, "%s\n", bytes.TrimSpace(output))
 		}
 	}
-	return ok, nil
+	return r, nil
 }
 
 // runShell runs command in its own process group so a timeout also kills

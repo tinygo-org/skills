@@ -29,6 +29,26 @@ go run ./tools/run-evals evals/tinygo-verify/blink-no-alloc.yaml
 
 For each eval the runner copies the fixture and the skills to a temp folder, runs the agent there, then runs the checks. It exits 1 if any check fails. Use `-keep` to keep the temp folder and the agent log. `-timeout` limits each agent run and `-check-timeout` limits each check.
 
+## Results
+
+Each run adds one line per eval to `evals/results.jsonl`. It has the status, the agent time in seconds, the agent version, the provider, the model, and the commit of the skills. The time does not include the checks. Use `-results ""` to turn this off.
+
+It also updates `evals/results.md`, with the latest result for each eval and model, then the pass count and median pass time of all runs. Commit both files to publish the results.
+
+Print the same report without running the evals.
+
+```sh
+go run ./tools/run-evals -report
+```
+
+The runner reads the model from the agent, so it records the version that did the work. This works for Crush and for Claude Code with `--output-format stream-json --verbose`. For other agents, set `-model`.
+
+Use `-host` to label the machine that runs a local model, like `-host m4-pro-48gb`. The label is saved in the results, so do not use a private host name.
+
+The first run of a local model includes the time to load it. Run each model several times before you compare them.
+
+## Other agents
+
 Use `-agent` to test another agent. The command runs with `sh -c` and gets these variables. Checks get them too.
 
 | Variable | Value |

@@ -1,0 +1,77 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestParseClaude(t *testing.T) {
+	const start = `{"type":"system","subtype":"init","model":"opus","claude_code_version":"2.1.355","served_by_anthropic":true}
+a line from stderr
+`
+	const messages = `{"type":"assistant","message":{"model":"claude-opus-5-6"},"parent_tool_use_id":null}
+{"type":"assistant","message":{"model":"claude-haiku-5-5"},"parent_tool_use_id":"toolu_1"}
+{"type":"assistant","message":{"model":"<synthetic>"}}
+`
+	tests := []struct {
+		name, log, model string
+	}{
+		{"served model", start + messages, "claude-opus-5-6"},
+		{"stopped before a reply", start, "opus"},
+	}
+	for _, tt := range tests {
+		got, ok := parseClaude([]byte(tt.log))
+		want := agentInfo{Agent: "claude-code 2.1.355", Provider: "anthropic", Model: tt.model}
+		if !ok || got != want {
+			t.Errorf("%s: got %+v ok=%v, want %+v", tt.name, got, ok, want)
+		}
+	}
+	if _, ok := parseClaude([]byte("plain text")); ok {
+		t.Error("plain text parsed as Claude output")
+	}
+}
+
+func TestParseCrush(t *testing.T) {
+	got := parseCrush([]byte(`{"messages":[{"role":"user"},{"role":"assistant","model":"org/m-Q4/AGENT","provider":"kronk"}]}`))
+	want := agentInfo{Agent: "crush", Provider: "kronk", Model: "org/m-Q4/AGENT"}
+	if got != want {
+		t.Errorf("got %+v, want %+v", got, want)
+	}
+}
+
+func TestResultsReport(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "results.jsonl")
+	info := agentInfo{Provider: "kronk", Model: "m1"}
+	day := time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)
+	for i, r := range []result{
+		{Eval: "demo/a", Status: statusPass, Seconds: 60, agentInfo: info},
+		{Eval: "demo/a", Status: statusPass, Seconds: 100, agentInfo: info},
+		{Eval: "demo/a", Status: statusTimeout, Seconds: 900, agentInfo: info},
+		{Eval: "demo/a", Status: statusError, Seconds: 1},
+	} {
+		r.Time = day.AddDate(0, 0, i)
+		if err := appendResult(path, r); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := updateMarkdown(path); err != nil {
+		t.Fatal(err)
+	}
+	out, err := os.ReadFile(filepath.Join(filepath.Dir(path), "results.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	report := strings.Join(strings.Fields(string(out)), " ")
+	for _, want := range []string{
+		"| demo/a | m1 | kronk | - | timeout | 15m0s | - | - | 2026-12-24 |",
+		"| demo/a | m1 | kronk | - | 2/3 | 1 | 0 | 1m20s |",
+		"| demo/a | unknown | - | - | 0/1 | 0 | 1 | - |",
+	} {
+		if !strings.Contains(report, want) {
+			t.Errorf("missing %q in report:\n%s", want, out)
+		}
+	}
+}
