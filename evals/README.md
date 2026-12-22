@@ -187,9 +187,10 @@ kronk model pull unsloth/Qwen3.8-27B-GGUF/Qwen3.8-27B-UD-Q6_K.gguf --local
 kronk model pull bartowski/Ornith-1.5-9B-GGUF:Q4_K_M --local
 kronk model pull ggml-org/Flint-v1.1-Q4_K_M --local
 kronk model pull unsloth/Qwen4-35B-A3B-UD-Q4_K_XL --local
+kronk model pull unsloth/Inkling-2-Mini-UD-Q8_K_XL --local
 ```
 
-Ornith 35B and Qwen3.8 27B are each about a 22 GB download. Flint 1.1 is 23 GB. Qwen4 is 37 GB, but 11.5 GB of that is a lookup table that Kronk reads from disk. Check the model IDs with `kronk model list --local`. They must match the IDs in the Crush configs, without the `/AGENT` suffix.
+Ornith 35B and Qwen3.8 27B are each about a 22 GB download. Flint 1.1 is 23 GB. Inkling 2 Mini is about 25 GB. Qwen4 is 37 GB, but 11.5 GB of that is a lookup table that Kronk reads from disk. Check the model IDs with `kronk model list --local`. They must match the IDs in the Crush configs, without the `/AGENT` suffix.
 
 Copy [crush/mac-model-config.yaml](crush/mac-model-config.yaml) to the Mac. It sets the context window for each model. If `~/.kronk/models/model_config.yaml` does not exist yet, use the file as is.
 
@@ -207,6 +208,12 @@ kronk server stop
 brew upgrade ardanlabs/kronk/kronk
 kronk libs --local
 kronk libs --local --list-installs
+```
+
+Inkling 2 Mini needs more GPU memory than macOS allows by default. Without this it loads, then fails on the first message. Raise the limit to 40 GB before you start the server. It resets when the Mac restarts, or when you set it to `0`.
+
+```sh
+sudo sysctl iogpu.wired_limit_mb=40960
 ```
 
 Start the server on the Mac. Keep it on `127.0.0.1`, because Kronk has no login by default.
@@ -246,4 +253,5 @@ To use another model, change the config file.
 | `kronk-qwen3.8-27b-q6-mac.json` | `kronk/unsloth/Qwen3.8-27B-UD-Q6_K/AGENT` | 64K | Dense and slower. Try it if the 35B gets driver code or `machine` APIs wrong. |
 | `kronk-ornith-9b-mac.json` | `kronk/bartowski/Ornith-1.5-9B-Q4_K_M/AGENT` | 256K | Same model as the single machine setup, with the full window. |
 | `kronk-flint-1.1-40b-mac.json` | `kronk/ggml-org/Flint-v1.1-Q4_K_M/AGENT` | 131K | A mixture of experts model with about 2.5B active. The first Flint release [ran at 79.6 tokens/s](https://github.com/nace-ai/kapitsa/blob/main/bench/results/2026-10-22-flint-m4pro/README.md) on a 48 GB M4 Pro with short prompts and 40.5 at 64K. |
-| `kronk-qwen4-35b-mac.json` | `kronk/unsloth/Qwen4-35B-A3B-UD-Q4_K_XL/AGENT` | 64K | A mixture of experts model with about 3B active. Memory is tight on a 48 GB Mac. Lower `context-window` in both configs if it does not load. |
+| `kronk-qwen4-35b-mac.json` | `kronk/unsloth/Qwen4-35B-A3B-UD-Q4_K_XL/AGENT` | 131K | A mixture of experts model with about 3B active. Memory is tight on a 48 GB Mac. Lower `context-window` in both configs if it does not load. |
+| `kronk-inkling-2-mini-mac.json` | `kronk/unsloth/Inkling-2-Mini-UD-Q8_K_XL/AGENT` | 80K | A mixture of experts model. Raise the macOS GPU limit first. |

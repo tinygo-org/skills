@@ -1,0 +1,44 @@
+{
+  "$schema": "https://charm.land/crush.json",
+  "providers": {
+    "kronk": {
+      "name": "Kronk",
+      "type": "completions",
+      "base_url": "http://localhost:11435/v1",
+      "api_key": "kronk",
+      "models": [
+        {
+          "id": "unsloth/Inkling-2-Mini-UD-Q8_K_XL/AGENT",
+          "name": "Inkling 2 Mini Q8_K_XL",
+          "context_window": 81920,
+          "default_max_tokens": 16384
+        }
+      ]
+    }
+  },
+  "permissions": {
+    "allowed_tools": [
+      "bash",
+      "view",
+      "ls",
+      "grep",
+      "glob",
+      "edit",
+      "multiedit",
+      "write"
+    ]
+  },
+  "options": {
+    "disable_metrics": true,
+    "disable_provider_auto_update": true,
+    "disabled_tools": [
+      "sourcegraph",
+      "fetch",
+      "download"
+    ],
+    "attribution": {
+      "trailer_style": "none",
+      "generated_with": false
+    }
+  }
+}

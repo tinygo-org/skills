@@ -40,11 +40,11 @@ models:
       top_k: 20
       top_p: 0.95
 
-  # ~35 GB. Lazy mode reads the lookup table from disk.
+  # ~40 GB estimated, but it runs with the default GPU limit. Lazy mode reads the lookup table from disk.
   # https://github.com/ardanlabs/kronk/blob/v1.33.4/.manual/chapter-03-model-configuration.md#lazy-tensor-reading
   unsloth/Qwen4-35B-A3B-UD-Q4_K_XL/AGENT:
     nseq-max: 1
-    context-window: 65536
+    context-window: 131072
     lazy-mode: on
     load-mode: none
     chat-template-kwargs:
@@ -54,3 +54,12 @@ models:
       temperature: 1
       top_k: 20
       top_p: 0.95
+
+  # ~37 GB. The model is ~25 GB, the rest is the KV cache and other buffers.
+  # Raise the macOS GPU limit first, see evals/README.md.
+  unsloth/Inkling-2-Mini-UD-Q8_K_XL/AGENT:
+    nseq-max: 1
+    context-window: 81920
+    sampling-parameters:
+      max_tokens: 16384
+      reasoning_effort: low
