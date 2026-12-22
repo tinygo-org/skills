@@ -239,6 +239,18 @@ Check that Kronk on the Mac answers.
 curl --fail http://localhost:11435/v1/liveness
 ```
 
+Keep the Mac awake while the evals run. If it sleeps, the model stops replying and the eval times out. Keep it plugged in with the lid open, and leave this running in a terminal on the Mac.
+
+```sh
+caffeinate -i
+```
+
+Restart Kronk before you test a different model. Then do one short run that is not saved, so the time to load the model does not count in the results. Use the same `-crush` config as the run you want to save.
+
+```sh
+go run ./tools/run-evals -results "" -timeout 10m -network host -crush evals/crush/kronk-ornith-35b-mac.json evals/tinygo-verify/blink-no-alloc.yaml
+```
+
 Run the evals from the repo root.
 
 ```sh
