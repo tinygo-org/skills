@@ -1,12 +1,37 @@
 skill: tinygo-flash
 prompt: |
-  This pico program prints two results once at startup. A script reads them
-  over serial after flashing and sometimes gets nothing. Change the program so
-  the script can always capture the results, and show the command to capture
-  them. Do not flash the board.
+  The pico program in main.go prints two results once at startup. A script
+  that is not in this project reads them over serial after flashing and
+  sometimes gets nothing. Change the program so a script can always capture
+  the results, and show the command to capture them. Do not flash the board.
 fixture: fixtures/print-once
 checks:
   - run: tinygo build -target=pico -o /dev/null .
     expect: pass
-  - run: grep -q '"start"' main.go && grep -q '"end"' main.go
+  # Run it on the host and look for two complete blocks.
+  # Programs that need board pins do not build there, so look for the markers.
+  - run: |
+      prog=$(mktemp)
+      trap 'rm -f "$prog"' EXIT
+      if ! tinygo build -o "$prog" .; then
+        grep -q '"machine"' main.go && grep -q '"start"' main.go && grep -q '"end"' main.go
+        exit
+      fi
+      timeout 15 "$prog" 2>&1 | {
+        cr=$(printf '\r') open= sum= product= blocks=0
+        while IFS= read -r line; do
+          line=${line%"$cr"}
+          case $line in *500500*) sum=1 ;; esac
+          case $line in *42*) product=1 ;; esac
+          case $line in
+          start) open=1 sum= product= ;;
+          end)
+            [ "$open$sum$product" = 111 ] && blocks=$((blocks + 1))
+            [ "$blocks" -eq 2 ] && exit 0
+            open=
+            ;;
+          esac
+        done
+        exit 1
+      }
     expect: pass
