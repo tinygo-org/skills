@@ -75,3 +75,19 @@ func TestResultsReport(t *testing.T) {
 		}
 	}
 }
+
+func TestClaudeLimit(t *testing.T) {
+	claude := agentInfo{Model: "claude-opus-5-6"}
+	results := []result{
+		{Eval: "demo/a", Status: statusPass, Seconds: 20, agentInfo: claude},
+		{Eval: "demo/a", Status: statusPass, Seconds: 40, agentInfo: claude},
+		{Eval: "demo/a", Status: statusTimeout, Seconds: 900, agentInfo: claude},
+		{Eval: "demo/a", Status: statusPass, Seconds: 500, agentInfo: agentInfo{Model: "m1"}},
+	}
+	if got := claudeLimit(results, "demo/a", 10); got != 5*time.Minute {
+		t.Errorf("got %v, want 5m", got)
+	}
+	if got := claudeLimit(results, "demo/b", 10); got != 0 {
+		t.Errorf("got %v for an eval without Claude results, want 0", got)
+	}
+}

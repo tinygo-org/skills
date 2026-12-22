@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"os"
@@ -21,6 +22,7 @@ func main() {
 	flag.StringVar(&cfg.image, "image", "tinygo-evals", "container image to run each eval in, empty to run on this machine")
 	flag.StringVar(&cfg.network, "network", "bridge", "container network, use host to reach a model server on localhost")
 	flag.StringVar(&cfg.crush, "crush", "", "Crush config to run instead of -agent, it must have one model")
+	maxTimes := flag.Float64("max-times-claude", 10, "with -crush, limit each eval to this many times the median Claude pass time, 0 to turn off")
 	results := flag.String("results", "evals/results.jsonl", "file to add results to, empty to turn off")
 	host := flag.String("host", "", "public label for the machine that runs the model, like m4-pro-48gb")
 	report := flag.Bool("report", false, "print a summary of the results file and exit")
@@ -57,9 +59,27 @@ func main() {
 		os.Exit(2)
 	}
 
+	var past []result
+	if *results != "" {
+		past, err = readResults(*results)
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			fmt.Fprintln(os.Stderr, "run-evals:", err)
+			os.Exit(2)
+		}
+	}
 	commit := skillsCommit(cfg.skills)
 	failed := 0
 	for _, e := range evals {
+		cfg := cfg
+		if cfg.crush != "" && *maxTimes > 0 {
+			limit := claudeLimit(past, e.name(), *maxTimes)
+			if limit == 0 {
+				fmt.Printf("LIMIT %v, no Claude result for %s\n", cfg.timeout, e.name())
+			} else {
+				cfg.timeout = min(cfg.timeout, limit)
+				fmt.Printf("LIMIT %v\n", cfg.timeout)
+			}
+		}
 		r, err := runEval(e, cfg, os.Stdout)
 		if err != nil {
 			fmt.Fprintf(os.Stdout, "ERROR %s: %v\n", e.path, err)

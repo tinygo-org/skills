@@ -50,6 +50,10 @@ The container still has network access, because agents and Go modules need it. `
 
 Use `-image ""` to run on this machine without a container. The agent can then read all of your files.
 
+### Time limits
+
+`-timeout` limits each agent run. With `-crush`, the limit is also no more than 10 times the median time Claude took to pass the same eval, from `evals/results.jsonl`. Run the evals with Claude first, or only `-timeout` applies. Use `-max-times-claude` to change the 10, or set it to 0 to turn it off.
+
 ## Results
 
 Each run adds one line per eval to `evals/results.jsonl`. It has the status, the agent time in seconds, the agent version, the provider, the model, and the commit of the skills. The time does not include the checks. Use `-results ""` to turn this off.

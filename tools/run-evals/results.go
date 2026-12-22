@@ -142,16 +142,32 @@ func writeReport(out io.Writer, results []result) error {
 				passTimes = append(passTimes, r.Seconds)
 			}
 		}
+		passTime := "-"
+		if len(passTimes) > 0 {
+			passTime = formatSeconds(median(passTimes))
+		}
 		fmt.Fprintf(w, "| %s\t| %s\t| %s\t| %s\t| %d/%d\t| %d\t| %d\t| %s\t|\n",
 			g.eval, g.model, cmp.Or(g.provider, "-"), cmp.Or(g.host, "-"),
-			count[statusPass], len(groups[g]), count[statusTimeout], count[statusError], median(passTimes))
+			count[statusPass], len(groups[g]), count[statusTimeout], count[statusError], passTime)
 	}
 	return w.Flush()
 }
 
-func median(seconds []float64) string {
+// claudeLimit returns times the median pass time of Claude on an eval, or 0 without one.
+func claudeLimit(results []result, eval string, times float64) time.Duration {
+	var passTimes []float64
+	for _, r := range results {
+		if r.Eval == eval && r.Status == statusPass && strings.HasPrefix(r.Model, "claude-") {
+			passTimes = append(passTimes, r.Seconds)
+		}
+	}
+	return time.Duration(times * median(passTimes) * float64(time.Second))
+}
+
+// median returns 0 for no values.
+func median(seconds []float64) float64 {
 	if len(seconds) == 0 {
-		return "-"
+		return 0
 	}
 	slices.Sort(seconds)
 	mid := len(seconds) / 2
@@ -159,7 +175,7 @@ func median(seconds []float64) string {
 	if len(seconds)%2 == 0 {
 		m = (seconds[mid-1] + m) / 2
 	}
-	return formatSeconds(m)
+	return m
 }
 
 func formatSeconds(s float64) string {
