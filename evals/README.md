@@ -1,5 +1,22 @@
 # Evals
 
+## Models
+
+These models work with the evals. See [results.md](results.md) for the times and pass counts.
+
+| Model | Runs on | Status |
+|---|---|---|
+| Claude Sonnet 5.6 | Anthropic, with Claude Code | Passes all evals. |
+| Qwen4 35B A3B, Q4_K_XL | 48 GB Mac, with Kronk and Crush | Passes all evals. Start with this local model. |
+| Inkling 2 Mini, Q8_K_XL | 48 GB Mac, with Kronk and Crush | Passes all evals. |
+| Ornith 1.5 35B A3B, Q4_K_M | 48 GB Mac, with Kronk and Crush | Passes most evals. Sometimes misses `capture-block`. |
+
+Qwen3.8 27B and Ornith 1.5 9B have configs in [crush/](crush/), but no saved results yet.
+
+To set up a local model, see [Running A Local Model Server](#running-a-local-model-server).
+
+## Add an eval
+
 One folder per skill. Each YAML file is one task.
 
 ```yaml
@@ -260,8 +277,8 @@ To use another model, change the config file.
 
 | Config | Model ID | Window | Use |
 |--------|----------|--------|-----|
-| `kronk-ornith-35b-mac.json` | `kronk/bartowski/Ornith-1.5-35B-A3B-Q4_K_M/AGENT` | 131K | Start here. A mixture of experts model with about 3B active, so it is fast. |
+| `kronk-ornith-35b-mac.json` | `kronk/bartowski/Ornith-1.5-35B-A3B-Q4_K_M/AGENT` | 131K | A mixture of experts model with about 3B active, so it is fast. |
 | `kronk-qwen3.8-27b-q6-mac.json` | `kronk/unsloth/Qwen3.8-27B-UD-Q6_K/AGENT` | 64K | Dense and slower. Try it if the 35B gets driver code or `machine` APIs wrong. |
 | `kronk-ornith-9b-mac.json` | `kronk/bartowski/Ornith-1.5-9B-Q4_K_M/AGENT` | 256K | Same model as the single machine setup, with the full window. |
-| `kronk-qwen4-35b-mac.json` | `kronk/unsloth/Qwen4-35B-A3B-UD-Q4_K_XL/AGENT` | 131K | A mixture of experts model with about 3B active. Memory is tight on a 48 GB Mac. Lower `context-window` in both configs if it does not load. |
+| `kronk-qwen4-35b-mac.json` | `kronk/unsloth/Qwen4-35B-A3B-UD-Q4_K_XL/AGENT` | 131K | Start here. A mixture of experts model with about 3B active. Memory is tight on a 48 GB Mac. Lower `context-window` in both configs if it does not load. |
 | `kronk-inkling-2-mini-mac.json` | `kronk/unsloth/Inkling-2-Mini-UD-Q8_K_XL/AGENT` | 80K | A mixture of experts model. Raise the macOS GPU limit first. |
