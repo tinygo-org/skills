@@ -10,7 +10,7 @@
         {
           "id": "unsloth/Qwen4-35B-A3B-UD-Q4_K_XL/AGENT",
           "name": "Qwen4 35B A3B Q4_K_XL",
-          "context_window": 65536,
+          "context_window": 131072,
           "default_max_tokens": 16384
         }
       ]
