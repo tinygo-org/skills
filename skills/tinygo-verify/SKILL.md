@@ -6,6 +6,8 @@ license: BSD-3-Clause
 
 # Verify a TinyGo change
 
+If a script reads what the program prints over serial, use the `tinygo-flash` skill before you change the program. It shows how to print output that a script can always capture.
+
 Run these in order. Stop at the first failure and fix it.
 
 ## 1. Build for the target
