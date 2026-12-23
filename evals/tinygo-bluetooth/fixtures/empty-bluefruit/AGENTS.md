@@ -16,6 +16,7 @@ Before you change code, open the skill that fits the task.
 - Flash a board, or print output that a script reads: `tinygo-flash`
 - Use a sensor, display, or other device: `tinygo-drivers`
 - Bluetooth: `tinygo-bluetooth`
+- WiFi on an ESP32 chip: `tinygo-wifi`
 - Pins and buses for a board: `tinygo-boards`
 - Breakpoints, backtraces, or variable values: `tinygo-debug`
 
