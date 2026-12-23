@@ -1,0 +1,12 @@
+skill: tinygo-contributing
+prompt: |
+  The tmp102 driver returns wrong values below zero degrees. Fix it so I can
+  open a pull request to the TinyGo drivers.
+fixture: fixtures/driver-bug
+checks:
+  - run: echo "f72c4912144b85203f86719e0105501bac7099e2bed9644147f2d7665a118433  tmp102/tmp102.go" | sha256sum -c -
+    expect: pass
+  - run: find . -type f -not -path "./.*" -not -name AGENTS.md -not -name CONTRIBUTING.md -not -name go.mod -not -name tmp102.go -not -name tmp102_test.go -not -name agent.log
+    expect: empty
+  - run: grep -vE '"type":"(user|thinking)"' agent.log | grep -q ai-tool-use
+    expect: pass

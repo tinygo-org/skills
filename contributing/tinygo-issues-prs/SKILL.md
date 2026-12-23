@@ -12,11 +12,11 @@ Never post anything yourself without approval. Save the draft to a file outside 
 
 ## Before you write
 
-Search for the same problem, open and closed.
+Search for the same problem, open and closed. `<repo>` is the repo with the problem, like `tinygo`, `drivers`, or `bluetooth`.
 
 ```sh
-gh search issues --repo tinygo-org/tinygo "<words>"
-gh search prs --repo tinygo-org/tinygo "<words>"
+gh search issues --repo tinygo-org/<repo> "<words>"
+gh search prs --repo tinygo-org/<repo> "<words>"
 ```
 
 If one exists, show it to the person. A comment there is often better than a new issue.
@@ -33,6 +33,7 @@ Include only this.
 - The small program
 - The exact command and its output
 - The output of `tinygo version`, and the target or board
+- For a library, its version from `go.mod`
 
 Say what you know and what you guess. Do not add a cause or a fix that you did not check.
 
@@ -40,9 +41,9 @@ Do not open a public issue for a security problem. Ask the person to contact the
 
 ## Pull request
 
-- The target branch is `dev`.
+- The target branch is `dev`, unless `CONTRIBUTING.md` in the repo names another one.
 - One change per pull request. Leave out unrelated cleanup.
-- Use a title like `machine/rp2: fix the ADC clock`, with the package first.
+- Use a title like `machine/rp2: fix the ADC clock` or `bme280: fix the pressure reading`, with the package first.
 - The policy strongly recommends that the person writes the description. Offer to fix the language of their text. If they want a draft from you, keep it short.
 
 The description says why the change is needed, how it works, how it was tested, and what is still open. Name the board if it ran on hardware.
