@@ -27,6 +27,7 @@ TinyGo is a Go compiler for small places. It is not the standard Go toolchain. C
 | Check that a change builds and works | `tinygo-verify` |
 | Put the program on a board, read serial output | `tinygo-flash` |
 | Use a sensor, display, or other device | `tinygo-drivers` |
+| Bluetooth | `tinygo-bluetooth` |
 | Pins, LED, I2C, SPI, UART for a board | `tinygo-boards` |
 | Browser or WASI | `tinygo-wasm` |
 | Native command line program | `tinygo-cli` |

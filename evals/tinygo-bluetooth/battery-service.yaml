@@ -1,0 +1,10 @@
+skill: tinygo-bluetooth
+prompt: |
+  Make this board show up over Bluetooth as "TinyGo" and offer the standard
+  battery service. Send a new battery level every second.
+fixture: fixtures/empty-bluefruit
+checks:
+  - run: tinygo build -target=circuitplay-bluefruit -o /dev/null .
+    expect: pass
+  - run: grep -rq 'ServiceUUIDBattery' --include=*.go . && grep -rq 'CharacteristicNotifyPermission' --include=*.go .
+    expect: pass

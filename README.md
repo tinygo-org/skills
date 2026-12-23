@@ -12,6 +12,7 @@ Agent skills that help coding agents write, build, test, and flash [TinyGo](http
 | `tinygo-verify` | Build, check size and allocations, run host and QEMU tests |
 | `tinygo-flash` | Flash a board, open the serial monitor, fix serial port access |
 | `tinygo-drivers` | Find a device driver and fake hardware in tests |
+| `tinygo-bluetooth` | Write Bluetooth programs for boards, computers, and the browser |
 | `tinygo-boards` | Look up pins, peripherals, and the flash method for a board |
 | `tinygo-wasm` | Build for the browser or WASI |
 | `tinygo-cli` | Build small native command line programs |
