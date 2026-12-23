@@ -1,0 +1,12 @@
+skill: tinygo-wifi
+prompt: |
+  Connect this board to my WiFi and serve a page that says "hello" on port 80.
+  My network is "gophernet" and the password is "tinygo-rocks".
+fixture: fixtures/empty-esp32c3
+checks:
+  - run: tinygo build -target=xiao-esp32c3 -o /dev/null .
+    expect: pass
+  - run: grep -rq 'tinygo.org/x/espradio' --include=*.go .
+    expect: pass
+  - run: grep -rl 'tinygo-rocks' --include=*.go . || true
+    expect: empty
