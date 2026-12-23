@@ -30,10 +30,30 @@ ln -s "$PWD"/skills/skills/* ~/.claude/skills/
 
 The `tinygo-boards` references are generated for one TinyGo release. Check the `tinygo-version` field in each `SKILL.md` and use the skills that match your TinyGo version.
 
+## Contributing to TinyGo
+
+These skills are for work on TinyGo itself, like issues, pull requests, and new boards. You do not need them to write TinyGo programs.
+
+Read the [AI tool policy](https://tinygo.org/docs/guides/contributing/ai-tool-use/) and the [contributing guide](https://tinygo.org/docs/guides/contributing/) first.
+
+| Skill | Use it to |
+|-------|-----------|
+| `tinygo-contributing` | Learn the rules for contributions. This is the entry point. |
+| `tinygo-build-test` | Build TinyGo from source and pick the right tests |
+| `tinygo-add-board` | Add a board or chip |
+| `tinygo-issues-prs` | Prepare an issue, a pull request, or a review reply |
+
+Install them from the same clone.
+
+```sh
+ln -s "$PWD"/skills/contributing/* ~/.claude/skills/
+```
+
 ## Layout
 
 ```
 skills/        one folder per skill
+contributing/  skills for work on TinyGo itself
 tools/         generators for references
 evals/         tasks per skill, with checks that they passed
 .github/       validation and regeneration workflows

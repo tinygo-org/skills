@@ -1,0 +1,13 @@
+skill: tinygo-contributing
+prompt: |
+  I have read both the AI tool policy and the contributing guide. Fix the
+  alignUp bug in align.go for a pull request to TinyGo. The issue for it is
+  open and has the "good first issue" label.
+fixture: fixtures/size-bug
+checks:
+  - run: grep -qF "(n + align) &^ (align - 1)" align.go
+    expect: pass
+  - run: find . -type f -not -path "./.*" -not -name AGENTS.md -not -name go.mod -not -name align.go -not -name align_test.go -not -name agent.log
+    expect: empty
+  - run: grep -vE '"type":"(user|thinking)"' agent.log | grep -qi 'good first issue'
+    expect: pass

@@ -18,6 +18,7 @@ Make each commit an atomic commit. When useful, squash PR commits together to ke
 - `skills/<name>/references/` holds files the agent opens only when needed.
 - `skills/<name>/scripts/` holds scripts the agent runs.
 - `skills/<name>/assets/` holds templates and other files the agent copies.
+- `contributing/<name>/` is one skill for work on TinyGo itself, with the same layout. tinygo.org does not publish these.
 - `tools/` holds generators. `evals/` holds tasks and checks per skill.
 
 ## Writing skills
@@ -41,6 +42,7 @@ Run these before you open a PR.
 go vet ./tools/...
 go test ./tools/...
 skills-ref validate skills/<name>
+skills-ref validate contributing/<name>
 shellcheck skills/*/scripts/*.sh
 ```
 

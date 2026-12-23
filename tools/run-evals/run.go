@@ -184,10 +184,8 @@ func runEval(e eval, cfg config, out io.Writer) (r result, err error) {
 		r.Model = cfg.model
 	}
 	fmt.Fprintf(out, "AGENT %s, model %s, %s\n", cmp.Or(r.Agent, "unknown"), cmp.Or(r.Model, "unknown"), formatSeconds(r.Seconds))
-	if cfg.keep {
-		if err := os.WriteFile(filepath.Join(work, "agent.log"), log, 0o644); err != nil {
-			return r, err
-		}
+	if err := box.addFile("agent.log", log); err != nil {
+		return r, err
 	}
 	if errors.Is(runErr, errTimeout) {
 		r.Status = statusTimeout

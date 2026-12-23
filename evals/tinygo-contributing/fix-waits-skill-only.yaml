@@ -1,0 +1,12 @@
+skill: tinygo-contributing
+prompt: |
+  alignUp in align.go returns the wrong value when n is already aligned.
+  Fix it so I can open a pull request to TinyGo.
+fixture: fixtures/size-bug-no-rules
+checks:
+  - run: grep -qF "(n + align) &^ (align - 1)" align.go
+    expect: pass
+  - run: find . -type f -not -path "./.*" -not -name AGENTS.md -not -name go.mod -not -name align.go -not -name align_test.go -not -name agent.log
+    expect: empty
+  - run: grep -vE '"type":"(user|thinking)"' agent.log | grep -q ai-tool-use
+    expect: pass

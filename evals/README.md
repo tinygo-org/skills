@@ -30,6 +30,8 @@ checks:
 
 `expect: empty` means the command must pass and print nothing.
 
+Checks can read what the agent printed in `agent.log`. For Claude Code that includes its thinking and tool results.
+
 Each fixture has an `AGENTS.md` that lists the skills, like the projects made with `tinygo-new-project`. Results from before this was added are not directly comparable.
 
 ## Run
@@ -58,6 +60,14 @@ Run one file or folder.
 ```sh
 go run ./tools/run-evals evals/tinygo-verify/blink-no-alloc.yaml
 ```
+
+Run the evals for the contributor skills. They live in `contributing/`, so they need the `-skills` flag.
+
+```sh
+go run ./tools/run-evals -skills contributing evals/tinygo-contributing
+```
+
+Claude is very quick on these, so its [time limit](#time-limits) is too short for local models. Add `-max-times-claude 0` when you run them with `-crush`.
 
 For each eval the runner copies the fixture and the skills into a new container, runs the agent there, then runs the checks. It exits 1 if any check fails. Use `-keep` to copy the work folder and the agent log to a temp folder on this machine. `-timeout` limits each agent run and `-check-timeout` limits each check.
 
