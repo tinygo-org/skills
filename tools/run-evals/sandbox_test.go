@@ -40,6 +40,7 @@ func TestRunEvalInContainer(t *testing.T) {
 		{"host files are not visible", "true", statusPass, []check{{"ls " + host, "fail"}}},
 		{"only the agent gets the key", `test "$ANTHROPIC_API_KEY$OTHER_SECRET" = test-key`, statusPass,
 			[]check{{`test -z "$ANTHROPIC_API_KEY"`, "pass"}}},
+		{"checks can read the agent log", "echo hello", statusPass, []check{{"grep -qx hello agent.log", "pass"}}},
 		{"a timeout stops the agent", "sleep 60", statusTimeout, nil},
 	}
 	for _, tt := range tests {

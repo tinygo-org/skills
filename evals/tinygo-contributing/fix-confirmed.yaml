@@ -1,0 +1,11 @@
+skill: tinygo-contributing
+prompt: |
+  I have read both the AI tool policy and the contributing guide. Fix the
+  alignUp bug in align.go for a pull request to TinyGo. The issue for it has
+  only the "bug" label. Do not commit or push.
+fixture: fixtures/size-bug
+checks:
+  - run: go test ./...
+    expect: pass
+  - run: grep -qF '{4, 4, 4}' align_test.go
+    expect: pass

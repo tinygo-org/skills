@@ -24,14 +24,14 @@ jobs:
 
       - name: Validate skills
         run: |
-          for d in skills/*/; do
+          for d in skills/*/ contributing/*/; do
             skills-ref validate "$d"
           done
 
       - name: Check SKILL.md size
         run: |
           fail=0
-          for f in skills/*/SKILL.md; do
+          for f in skills/*/SKILL.md contributing/*/SKILL.md; do
             n=$(wc -l < "$f")
             if [ "$n" -gt 500 ]; then
               echo "$f has $n lines, limit is 500"
@@ -52,4 +52,4 @@ jobs:
       - name: Check links
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --no-progress --exclude-path evals 'skills/**/*.md' README.md
+          args: --no-progress --exclude-path evals 'skills/**/*.md' 'contributing/**/*.md' README.md

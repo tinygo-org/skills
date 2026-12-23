@@ -87,6 +87,17 @@ func (s *sandbox) exec(command string, timeout time.Duration, secrets []string) 
 	return output, err
 }
 
+func (s *sandbox) addFile(name string, data []byte) error {
+	path := filepath.Join(s.work, name)
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		return err
+	}
+	if s.container == "" {
+		return nil
+	}
+	return docker("cp", path, s.container+":"+containerWork+"/"+name)
+}
+
 // copyOut saves the work directory from the container.
 func (s *sandbox) copyOut() error {
 	if s.container == "" {
