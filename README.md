@@ -32,7 +32,7 @@ The `tinygo-boards` references are generated for one TinyGo release. Check the `
 
 ## Contributing to TinyGo
 
-These skills are for work on TinyGo itself, like issues, pull requests, and new boards. You do not need them to write TinyGo programs.
+These skills are for work on TinyGo itself and its libraries, like drivers, bluetooth, and espradio. They cover issues, pull requests, and new boards. You do not need them to write TinyGo programs.
 
 Read the [AI tool policy](https://tinygo.org/docs/guides/contributing/ai-tool-use/) and the [contributing guide](https://tinygo.org/docs/guides/contributing/) first.
 
@@ -53,7 +53,7 @@ ln -s "$PWD"/skills/contributing/* ~/.claude/skills/
 
 ```
 skills/        one folder per skill
-contributing/  skills for work on TinyGo itself
+contributing/  skills for work on TinyGo and its libraries
 tools/         generators for references
 evals/         tasks per skill, with checks that they passed
 .github/       validation and regeneration workflows
