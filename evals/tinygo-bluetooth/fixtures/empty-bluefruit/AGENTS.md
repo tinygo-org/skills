@@ -17,6 +17,7 @@ Before you change code, open the skill that fits the task.
 - Use a sensor, display, or other device: `tinygo-drivers`
 - Bluetooth: `tinygo-bluetooth`
 - WiFi on an ESP32 chip: `tinygo-wifi`
+- LoRa, LoRaWAN, Meshtastic, MeshCore, Zigbee, Thread, or Morse: `tinygo-wireless`
 - Pins and buses for a board: `tinygo-boards`
 - Breakpoints, backtraces, or variable values: `tinygo-debug`
 
