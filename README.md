@@ -14,6 +14,7 @@ Agent skills that help coding agents write, build, test, and flash [TinyGo](http
 | `tinygo-drivers` | Find a device driver and fake hardware in tests |
 | `tinygo-bluetooth` | Write Bluetooth programs for boards, computers, and the browser |
 | `tinygo-wifi` | Connect ESP32 boards to WiFi |
+| `tinygo-wireless` | Use LoRa, LoRaWAN, Meshtastic, MeshCore, Zigbee, Thread, and more |
 | `tinygo-boards` | Look up pins, peripherals, and the flash method for a board |
 | `tinygo-wasm` | Build for the browser or WASI |
 | `tinygo-cli` | Build small native command line programs |
@@ -34,7 +35,7 @@ The `tinygo-boards` references are generated for one TinyGo release. Check the `
 
 ## Contributing to TinyGo
 
-These skills are for work on TinyGo itself and its libraries, like drivers, bluetooth, and espradio. They cover issues, pull requests, and new boards. You do not need them to write TinyGo programs.
+These skills are for work on TinyGo itself and its libraries, like drivers, bluetooth, espradio, and wireless. They cover issues, pull requests, and new boards. You do not need them to write TinyGo programs.
 
 Read the [AI tool policy](https://tinygo.org/docs/guides/contributing/ai-tool-use/) and the [contributing guide](https://tinygo.org/docs/guides/contributing/) first.
 

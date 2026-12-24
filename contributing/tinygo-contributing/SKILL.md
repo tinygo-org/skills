@@ -1,12 +1,12 @@
 ---
 name: tinygo-contributing
-description: Rules and steps for contributing to TinyGo itself or its libraries, like drivers, bluetooth, and espradio. Open this first, before you edit any file or fix any code meant for a pull request to them, and before any issue, review, or comment for a tinygo-org repo.
+description: Rules and steps for contributing to TinyGo itself or its libraries, like drivers, bluetooth, espradio, and wireless. Open this first, before you edit any file or fix any code meant for a pull request to them, and before any issue, review, or comment for a tinygo-org repo.
 license: BSD-3-Clause
 ---
 
 # Contribute to TinyGo
 
-This is for work on TinyGo itself and on the libraries in https://github.com/tinygo-org, like `drivers`, `bluetooth`, `espradio`, `tinyfont`, `tinydraw`, and `tinyterm`. The same rules apply to all of them. To build a program with TinyGo, use the `tinygo` skill instead.
+This is for work on TinyGo itself and on the libraries in https://github.com/tinygo-org, like `drivers`, `bluetooth`, `espradio`, `wireless`, `tinyfont`, `tinydraw`, and `tinyterm`. The same rules apply to all of them. To build a program with TinyGo, use the `tinygo` skill instead.
 
 ## 1. Have the person read the rules
 
@@ -33,7 +33,7 @@ If it has the `good first issue` label, do not write the fix. The policy forbids
 
 ## 3. Make the change
 
-1. Start from the `dev` branch, not `release`. If `CONTRIBUTING.md` in the repo names another branch, use that one. For example, `espradio` uses `main`.
+1. Start from the `dev` branch, not `release`. If `CONTRIBUTING.md` in the repo names another branch, use that one. For example, `espradio` and `wireless` use `main`.
 2. Keep the change small enough that the person can understand and explain all of it.
 3. Follow `AGENTS.md` in the repo.
 4. Format the code and run the tests that fit the change. For the `tinygo` repo, run `make fmt` and see `tinygo-build-test`. For a library, run the tests listed in its `CONTRIBUTING.md`.
