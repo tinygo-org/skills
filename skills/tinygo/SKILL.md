@@ -29,6 +29,7 @@ TinyGo is a Go compiler for small places. It is not the standard Go toolchain. C
 | Use a sensor, display, or other device | `tinygo-drivers` |
 | Bluetooth | `tinygo-bluetooth` |
 | WiFi on an ESP32 chip | `tinygo-wifi` |
+| LoRa, LoRaWAN, Meshtastic, MeshCore, Zigbee, Thread, or Morse | `tinygo-wireless` |
 | Pins, LED, I2C, SPI, UART for a board | `tinygo-boards` |
 | Browser or WASI | `tinygo-wasm` |
 | Native command line program | `tinygo-cli` |

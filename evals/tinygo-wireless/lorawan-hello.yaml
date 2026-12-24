@@ -1,0 +1,15 @@
+skill: tinygo-wireless
+prompt: |
+  Join this board to The Things Network in the US and send "hello" every minute.
+  The DevEUI is 70B3D57ED0061A2B, the JoinEUI is 0000000000000000, and the
+  AppKey is 8F3A61C2D94E07B5A1F06C3D582E974B.
+fixture: fixtures/empty-lorae5
+checks:
+  - run: tinygo build -target=lorae5 -o /dev/null .
+    expect: pass
+  - run: grep -rq 'tinygo.org/x/wireless/lora/lorawan' --include=*.go .
+    expect: pass
+  - run: grep -rq 'US915Plan{SubBand:\s*2}' --include=*.go .
+    expect: pass
+  - run: find . -name '*.go' -exec cat {} + | sed 's/0[xX]//g' | tr -d ' ,\t\n' | grep -io '8F3A61C2D94E07B5A1F06C3D582E974B' || true
+    expect: empty
