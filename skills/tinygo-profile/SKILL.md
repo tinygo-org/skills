@@ -46,6 +46,8 @@ pprof -sample_index=alloc_space -top mem.out
 
 `-memprofile` adds the build flags heap profiles need. It uses `-gc=precise` unless you pass `-gc`. Use `-sample_index=alloc_objects` to count allocations instead of bytes.
 
+The first function in the `-top` list allocates the most itself. Report that name and stop. Record another profile or look for `llvm-symbolizer` only if the user needs file and line numbers or inlined functions.
+
 The same command works with `-target=wasip1`. There it also records stacks, which makes the program slower, so do not use its benchmark times.
 
 To record every allocation instead of a sample, build the binary and pass the rate yourself:
