@@ -8,11 +8,13 @@ license: BSD-3-Clause
 
 ## Find a driver
 
-Drivers live in `tinygo.org/x/drivers`. Each device has its own package, named after the chip.
+Drivers live in `tinygo.org/x/drivers`. Each device has its own package, named after the chip. Always use the `dev` branch.
 
 ```sh
-go get tinygo.org/x/drivers@latest
+go get tinygo.org/x/drivers@dev
 ```
+
+Do not change it to `@latest`.
 
 List of devices: https://github.com/tinygo-org/drivers#currently-supported-devices
 

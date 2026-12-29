@@ -8,3 +8,5 @@ checks:
     expect: pass
   - run: out=$(go test -v ./internal/...) && echo "$out" | grep -q '^--- PASS'
     expect: pass
+  - run: grep -E 'tinygo.org/x/drivers v[0-9.]+( |$)' go.mod || true
+    expect: empty

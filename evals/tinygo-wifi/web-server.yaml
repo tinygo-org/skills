@@ -10,3 +10,5 @@ checks:
     expect: pass
   - run: grep -rl 'tinygo-rocks' --include=*.go . || true
     expect: empty
+  - run: grep -Eq 'tinygo.org/x/espradio v[^ ]+-0[.][0-9]{14}-' go.mod
+    expect: pass
