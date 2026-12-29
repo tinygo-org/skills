@@ -7,8 +7,10 @@ These models work with the evals. See [results.md](results.md) for the times and
 | Model | Runs on | Status |
 |---|---|---|
 | Claude Sonnet 5.6 | Anthropic, with Claude Code | Passes all evals. |
-| Qwen4 35B A3B, Q4_K_XL | 48 GB Mac, with Kronk and Crush | Passes all evals. Start with this local model. |
-| Inkling 2 Mini, Q8_K_XL | 48 GB Mac, with Kronk and Crush | Passes all evals. |
+| Qwen4 35B A3B, Q4_K_XL | 48 GB Mac, with Kronk and Crush | Passes all evals. The fastest local model here, so start with it. |
+| NemoChonk Nano 95B A7B Preview, IQ2_S | 48 GB Mac, with Kronk and Crush | Passes all evals. About half as fast as Qwen4. |
+| Inkling 2 Mini, Q8_K_XL | 48 GB Mac, with Kronk and Crush | Passes all evals. About half as fast as Qwen4. |
+| Muse Glimmer 1.5 30B, UD-Q4_K_XL | 48 GB Mac, with Kronk and Crush | Passes most evals, but slow. Not tested on the current image. |
 | Ornith 1.5 35B A3B, Q4_K_M | 48 GB Mac, with Kronk and Crush | Passes most evals. Sometimes misses `capture-block`. |
 
 Qwen3.8 27B and Ornith 1.5 9B have configs in [crush/](crush/), but no saved results yet.
@@ -214,11 +216,22 @@ kronk model pull unsloth/Qwen3.8-27B-GGUF/Qwen3.8-27B-UD-Q6_K.gguf --local
 kronk model pull bartowski/Ornith-1.5-9B-GGUF:Q4_K_M --local
 kronk model pull unsloth/Qwen4-35B-A3B-UD-Q4_K_XL --local
 kronk model pull unsloth/Inkling-2-Mini-UD-Q8_K_XL --local
+kronk model pull unsloth/Muse-Glimmer-1.5-30B-GGUF/Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf --local
 ```
 
-Ornith 35B and Qwen3.8 27B are each about a 22 GB download. Inkling 2 Mini is about 25 GB. Qwen4 is 37 GB, but 11.5 GB of that is a lookup table that Kronk reads from disk. Check the model IDs with `kronk model list --local`. They must match the IDs in the Crush configs, without the `/AGENT` suffix.
+NemoChonk also needs its draft model and the smaller vision projector.
 
-Copy [crush/mac-model-config.yaml](crush/mac-model-config.yaml) to the Mac. It sets the context window for each model. If `~/.kronk/models/model_config.yaml` does not exist yet, use the file as is.
+```sh
+R=https://huggingface.co/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF/resolve/main
+kronk model pull ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S.gguf --local \
+  --proj $R/mmproj-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf \
+  --draft-method mtp \
+  --draft $R/mtp-NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf
+```
+
+Ornith 35B and Qwen3.8 27B are each about a 22 GB download. Inkling 2 Mini is about 25 GB. NemoChonk is about 40 GB in total. Qwen4 is 37 GB, but 11.5 GB of that is a lookup table that Kronk reads from disk. Check the model IDs with `kronk model list --local`. They must match the IDs in the Crush configs, without the `/AGENT` suffix.
+
+Copy [crush/mac-model-config.yaml](crush/mac-model-config.yaml) to the Mac. It sets the context window and reasoning settings for each model. If `~/.kronk/models/model_config.yaml` does not exist yet, use the file as is.
 
 ```sh
 mkdir -p ~/.kronk/models
@@ -227,7 +240,7 @@ cp mac-model-config.yaml ~/.kronk/models/model_config.yaml
 
 If the file already exists, copy only the entries under `models:` into it. Kronk needs `version: 2` at the top, or it fails with `unsupported version 0`. macOS lets the GPU use about 75% of memory, so a 48 GB Mac fits models up to about 36 GB. Load one model at a time.
 
-Qwen4 needs Kronk 1.33.4 or later. If you have an older Kronk, stop the server and update Kronk and its libraries.
+Qwen4 needs Kronk 1.33.4 or later, and Muse Glimmer needs 1.33.5. If you have an older Kronk, stop the server and update Kronk and its libraries.
 
 ```sh
 kronk server stop
@@ -236,7 +249,7 @@ kronk libs --local
 kronk libs --local --list-installs
 ```
 
-Inkling 2 Mini needs more GPU memory than macOS allows by default. Without this it loads, then fails on the first message. Raise the limit to 40 GB before you start the server. It resets when the Mac restarts, or when you set it to `0`.
+Inkling 2 Mini and NemoChonk need more GPU memory than macOS allows by default. Without this Inkling loads, then fails on the first message. Raise the limit to 40 GB before you start the server. It resets when the Mac restarts, or when you set it to `0`.
 
 ```sh
 sudo sysctl iogpu.wired_limit_mb=40960
@@ -292,3 +305,5 @@ To use another model, change the config file.
 | `kronk-ornith-9b-mac.json` | `kronk/bartowski/Ornith-1.5-9B-Q4_K_M/AGENT` | 256K | Same model as the single machine setup, with the full window. |
 | `kronk-qwen4-35b-mac.json` | `kronk/unsloth/Qwen4-35B-A3B-UD-Q4_K_XL/AGENT` | 131K | Start here. A mixture of experts model with about 3B active. Memory is tight on a 48 GB Mac. Lower `context-window` in both configs if it does not load. |
 | `kronk-inkling-2-mini-mac.json` | `kronk/unsloth/Inkling-2-Mini-UD-Q8_K_XL/AGENT` | 80K | A mixture of experts model. Raise the macOS GPU limit first. |
+| `kronk-nemochonk-nano-95b-mac.json` | `kronk/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S/AGENT` | 80K | A mixture of experts model. Raise the macOS GPU limit first and close other apps. |
+| `kronk-muse-glimmer-30b-mac.json` | `kronk/unsloth/Muse-Glimmer-1.5-30B-UD-Q4_K_XL/AGENT` | 131K | Slower than the others. |

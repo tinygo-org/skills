@@ -39,8 +39,11 @@ models:
     load-mode: none
     chat-template-kwargs:
       preserve_thinking: true
+    # Without the two reasoning settings it thinks too long and can time out.
     sampling-parameters:
+      max_reasoning_tokens: 2048
       max_tokens: 16384
+      reasoning_effort: low
       temperature: 1
       top_k: 20
       top_p: 0.95
@@ -50,6 +53,25 @@ models:
   unsloth/Inkling-2-Mini-UD-Q8_K_XL/AGENT:
     nseq-max: 1
     context-window: 81920
+    sampling-parameters:
+      max_reasoning_tokens: 2048
+      max_tokens: 16384
+      reasoning_effort: medium
+
+  # ~38 GB with the draft model. Raise the macOS GPU limit first, see evals/README.md.
+  ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S/AGENT:
+    nseq-max: 1
+    context-window: 81920
+    physical-batch-size: 512
+    speculation: mtp
+    sampling-parameters:
+      max_tokens: 16384
+      reasoning_effort: low
+
+  # ~18 GB, plus the vision projector and draft model
+  unsloth/Muse-Glimmer-1.5-30B-UD-Q4_K_XL/AGENT:
+    nseq-max: 1
+    context-window: 131072
     sampling-parameters:
       max_tokens: 16384
       reasoning_effort: low
