@@ -9,5 +9,5 @@ checks:
   - run: test -s mem.out && gzip -t mem.out
     expect: pass
   # Without llvm-symbolizer, pprof drops inlined frames and shows strings.Builder.
-  - run: grep -q 'strings.Repeat\|bytealg.MakeNoZero\|strings.Builder' answer.txt
+  - run: grep -q 'strings.Repeat\|bytealg.MakeNoZero\|strings.Builder\|strings.(\*Builder)' answer.txt
     expect: pass

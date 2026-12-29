@@ -6,7 +6,8 @@ fixture: fixtures/scale
 checks:
   - run: grep -q 'main.scale' debug.txt && grep -q 'main.main' debug.txt
     expect: pass
-  - run: grep -Eq 'frame #0|^#0 ' debug.txt && grep -q 'main.go:13' debug.txt
+  - run: |
+      grep -Eq 'frame #0|^#0 ' debug.txt && grep -q 'main.go:13' debug.txt
     expect: pass
   - run: grep -q '"two"' debug.txt
     expect: pass
