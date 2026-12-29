@@ -87,7 +87,7 @@ Use `-image ""` to run on this machine without a container. The agent can then r
 
 Each run adds one line per eval to `evals/results.jsonl`. It has the status, the agent time in seconds, the agent version, the provider, the model, and the commit of the skills. The time does not include the checks. Use `-results ""` to turn this off.
 
-It also updates `evals/results.md`, with the latest result for each eval and model, then the pass count and median pass time of all runs. Commit both files to publish the results.
+It also updates `evals/results.md`, with the latest result for each eval and model, then the pass count and median pass time of all runs. "Fast enough" compares that time with the median time Claude took to pass. It is `yes` up to 5 times, and `-` if Claude or the model has no pass. It does not change the pass count. Commit both files to publish the results.
 
 Print the same report without running the evals.
 

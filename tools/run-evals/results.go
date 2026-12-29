@@ -24,6 +24,9 @@ const (
 	statusError   = "error"
 )
 
+// fastTimes is how many times the median Claude pass time still counts as fast enough.
+const fastTimes = 5
+
 // result is one line in the results file.
 type result struct {
 	Time    time.Time `json:"time"`
@@ -131,8 +134,8 @@ func writeReport(out io.Writer, results []result) error {
 	}
 
 	fmt.Fprint(out, "\n## All runs\n\n")
-	fmt.Fprintln(w, "| Eval\t| Model\t| Provider\t| Host\t| Passed\t| Timeouts\t| Errors\t| Median pass time\t|")
-	fmt.Fprintln(w, "|---\t|---\t|---\t|---\t|---\t|---\t|---\t|---\t|")
+	fmt.Fprintln(w, "| Eval\t| Model\t| Provider\t| Host\t| Passed\t| Timeouts\t| Errors\t| Median pass time\t| Fast enough\t|")
+	fmt.Fprintln(w, "|---\t|---\t|---\t|---\t|---\t|---\t|---\t|---\t|---\t|")
 	for _, g := range keys {
 		var passTimes []float64
 		count := map[string]int{}
@@ -142,22 +145,42 @@ func writeReport(out io.Writer, results []result) error {
 				passTimes = append(passTimes, r.Seconds)
 			}
 		}
-		passTime := "-"
+		passTime, fast := "-", "-"
 		if len(passTimes) > 0 {
-			passTime = formatSeconds(median(passTimes))
+			m := median(passTimes)
+			passTime = formatSeconds(m)
+			if !isClaude(g.model) {
+				fast = fastEnough(m, claudeLimit(results, g.eval, 1).Seconds())
+			}
 		}
-		fmt.Fprintf(w, "| %s\t| %s\t| %s\t| %s\t| %d/%d\t| %d\t| %d\t| %s\t|\n",
+		fmt.Fprintf(w, "| %s\t| %s\t| %s\t| %s\t| %d/%d\t| %d\t| %d\t| %s\t| %s\t|\n",
 			g.eval, g.model, cmp.Or(g.provider, "-"), cmp.Or(g.host, "-"),
-			count[statusPass], len(groups[g]), count[statusTimeout], count[statusError], passTime)
+			count[statusPass], len(groups[g]), count[statusTimeout], count[statusError], passTime, fast)
 	}
 	return w.Flush()
+}
+
+func isClaude(model string) bool {
+	return strings.HasPrefix(model, "claude-")
+}
+
+// fastEnough compares a pass time with the one of Claude, which is 0 if unknown.
+func fastEnough(seconds, claude float64) string {
+	if claude == 0 {
+		return "-"
+	}
+	times := seconds / claude
+	if times <= fastTimes {
+		return fmt.Sprintf("yes, %.1fx", times)
+	}
+	return fmt.Sprintf("no, %.1fx", times)
 }
 
 // claudeLimit returns times the median pass time of Claude on an eval, or 0 without one.
 func claudeLimit(results []result, eval string, times float64) time.Duration {
 	var passTimes []float64
 	for _, r := range results {
-		if r.Eval == eval && r.Status == statusPass && strings.HasPrefix(r.Model, "claude-") {
+		if r.Eval == eval && r.Status == statusPass && isClaude(r.Model) {
 			passTimes = append(passTimes, r.Seconds)
 		}
 	}
