@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-const defaultAgent = `claude -p "$EVAL_PROMPT" --output-format stream-json --verbose --permission-mode acceptEdits --allowedTools "Bash(go *)" "Bash(gofmt *)" "Bash(tinygo *)"`
+const defaultAgent = `claude -p "$EVAL_PROMPT" --output-format stream-json --verbose --permission-mode acceptEdits --allowedTools "Bash(go *)" "Bash(gofmt *)" "Bash(tinygo *)" "Bash(gdb *)" "Bash(pprof *)" "WebFetch(domain:tinygo.org)"`
 
 func main() {
 	var cfg config
