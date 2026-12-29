@@ -67,11 +67,35 @@ func TestResultsReport(t *testing.T) {
 	report := strings.Join(strings.Fields(string(out)), " ")
 	for _, want := range []string{
 		"| demo/a | m1 | kronk | - | timeout | 15m0s | - | - | 2026-12-24 |",
-		"| demo/a | m1 | kronk | - | 2/3 | 1 | 0 | 1m20s |",
-		"| demo/a | unknown | - | - | 0/1 | 0 | 1 | - |",
+		"| demo/a | m1 | kronk | - | 2/3 | 1 | 0 | 1m20s | - |",
+		"| demo/a | unknown | - | - | 0/1 | 0 | 1 | - | - |",
 	} {
 		if !strings.Contains(report, want) {
 			t.Errorf("missing %q in report:\n%s", want, out)
+		}
+	}
+}
+
+func TestFastEnough(t *testing.T) {
+	results := []result{
+		{Eval: "demo/a", Status: statusPass, Seconds: 20, agentInfo: agentInfo{Model: "claude-opus-5-6"}},
+		{Eval: "demo/a", Status: statusPass, Seconds: 100, agentInfo: agentInfo{Model: "m1"}},
+		{Eval: "demo/a", Status: statusPass, Seconds: 150, agentInfo: agentInfo{Model: "m2"}},
+		{Eval: "demo/a", Status: statusTimeout, Seconds: 200, agentInfo: agentInfo{Model: "m3"}},
+	}
+	var out strings.Builder
+	if err := writeReport(&out, results); err != nil {
+		t.Fatal(err)
+	}
+	report := strings.Join(strings.Fields(out.String()), " ")
+	for _, want := range []string{
+		"| demo/a | claude-opus-5-6 | - | - | 1/1 | 0 | 0 | 20s | - |",
+		"| demo/a | m1 | - | - | 1/1 | 0 | 0 | 1m40s | yes, 5.0x |",
+		"| demo/a | m2 | - | - | 1/1 | 0 | 0 | 2m30s | no, 7.5x |",
+		"| demo/a | m3 | - | - | 0/1 | 1 | 0 | - | - |",
+	} {
+		if !strings.Contains(report, want) {
+			t.Errorf("missing %q in report:\n%s", want, out.String())
 		}
 	}
 }
