@@ -10,14 +10,13 @@ This covers ESP32 chips that run TinyGo themselves. For other boards, see [Other
 
 ## Get the package
 
-Pick the version that fits your TinyGo. Check it with `tinygo version`.
+Always use the `main` branch.
 
 ```sh
-go get tinygo.org/x/espradio@latest   # released TinyGo
-go get tinygo.org/x/espradio@main     # TinyGo version that contains "-dev"
+go get tinygo.org/x/espradio@main
 ```
 
-If the build fails inside the `espradio` package, the versions probably do not match. The ESP32-C5 needs the `-dev` versions of both.
+Do not change it to `@latest`. If the build fails inside the `espradio` package, check that `go.mod` has the `main` version. The ESP32-C5 also needs a `-dev` version of TinyGo. Check yours with `tinygo version`.
 
 ## Start from an example
 

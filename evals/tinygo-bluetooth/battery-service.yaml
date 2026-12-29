@@ -8,3 +8,5 @@ checks:
     expect: pass
   - run: grep -rq 'ServiceUUIDBattery' --include=*.go . && grep -rq 'CharacteristicNotifyPermission' --include=*.go .
     expect: pass
+  - run: grep -Eq 'tinygo.org/x/bluetooth v[^ ]+-0[.][0-9]{14}-' go.mod
+    expect: pass

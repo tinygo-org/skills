@@ -13,10 +13,10 @@ For Bluetooth use `tinygo-bluetooth`. For WiFi use `tinygo-wifi`.
 There is no release yet, so use `main`.
 
 ```sh
-go get tinygo.org/x/wireless@main
+go get tinygo.org/x/wireless@main tinygo.org/x/drivers@dev
 ```
 
-This also picks a version of `tinygo.org/x/drivers` that works with it. Do not change it to `@latest`, which can be older.
+Do not change `drivers` to `@latest`, which can be older.
 
 ## Pick the protocol
 

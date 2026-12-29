@@ -8,14 +8,13 @@ license: BSD-3-Clause
 
 ## Get the package
 
-Pick the version that fits your TinyGo. Check it with `tinygo version`.
+Always use the `dev` branch.
 
 ```sh
-go get tinygo.org/x/bluetooth@latest   # released TinyGo, or plain Go
-go get tinygo.org/x/bluetooth@dev      # TinyGo version that contains "-dev"
+go get tinygo.org/x/bluetooth@dev
 ```
 
-If the build fails inside the `bluetooth` package, the versions probably do not match.
+Do not change it to `@latest`. If the build fails inside the `bluetooth` package, check that `go.mod` has the `dev` version.
 
 ## Pick the role
 
@@ -30,7 +29,7 @@ If the build fails inside the `bluetooth` package, the versions probably do not 
 | Nordic nRF52 | yes, not with SoftDevice S113 | yes | `tinygo build` |
 | Nordic nRF51 | no | yes | `tinygo build` |
 | ESP32, ESP32-C3, ESP32-S3 | yes | yes | `tinygo build` |
-| ESP32-C5, ESP32-C6 | yes | yes | `tinygo build`, only with the `-dev` versions |
+| ESP32-C5, ESP32-C6 | yes | yes | `tinygo build`, only with a `-dev` version of TinyGo |
 | Pico W, boards with NINA firmware | yes | yes | `tinygo build` |
 
 ## Start from an example
@@ -134,4 +133,4 @@ The steps to install a SoftDevice are in https://github.com/tinygo-org/bluetooth
 
 ## Bluetooth Classic
 
-Audio and other Bluetooth Classic (BR/EDR) features are in the `classic` packages. They need the `@dev` version. They work on Linux, the Pico W, and the original ESP32, but not on the ESP32-C3 or ESP32-S3. See https://github.com/tinygo-org/bluetooth#bluetooth-classic.
+Audio and other Bluetooth Classic (BR/EDR) features are in the `classic` packages. They work on Linux, the Pico W, and the original ESP32, but not on the ESP32-C3 or ESP32-S3. See https://github.com/tinygo-org/bluetooth#bluetooth-classic.
