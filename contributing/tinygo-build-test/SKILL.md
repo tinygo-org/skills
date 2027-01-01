@@ -93,7 +93,7 @@ Then run what fits the change. With a system LLVM, replace `make test` with `go 
 Show the `wasmtime` and `wasm-tools` versions that CI uses.
 
 ```sh
-grep -E 'WASM(TIME|_TOOLS)_RELEASE:' .github/workflows/linux.yml
+grep -E 'WASM(TIME|_TOOLS)_RELEASE:' .github/workflows/build.yml
 ```
 
 Ask the person before you install anything. The smoke test groups are listed at the top of `make/smoketest.mk`.
